@@ -368,7 +368,7 @@ function animate(){
   const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen;}
   crouching=(inputMode==='pc'&&!!keys.control)||(inputMode==='android'&&crouchTouch);
   const wantsRun=!crouching&&((inputMode==='pc'&&keys.shift)||(inputMode==='android'&&runTouch))&&inputLen>.08&&stamina>0&&!exhausted;
-  if(wantsRun){stamina=Math.max(0,stamina-30*dt);if(stamina===0)exhausted=true;}else{stamina=Math.min(100,stamina+19*dt);if(stamina>22)exhausted=false;}
+  if(wantsRun){stamina=Math.max(0,stamina-12*dt);if(stamina===0)exhausted=true;}else{stamina=Math.min(100,stamina+25*dt);if(stamina>15)exhausted=false;}
   let speed=(crouching?1.65:(wantsRun?5.4:3.0))*dt;
   const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
