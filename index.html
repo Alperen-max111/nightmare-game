@@ -54,7 +54,7 @@ const handRaycaster=new THREE.Raycaster();
 let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
  let micStream=null,micContext=null,micAnalyser=null,micData=null,micLevel=0,micEnabled=false,lastHeardX=0,lastHeardZ=7;
 const flickerLights=[];
-let monsterSpawnAt=35,monsterSpawnKind='floor',monsterAnimTime=0;
+let monsterSpawnAt=95,monsterSpawnKind='floor',monsterAnimTime=0,monsterNextTeleport=0;
 const interactables=[],colliders=[],relaySwitches=[];
 let relaysActivated=0;
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
@@ -310,7 +310,7 @@ function chooseMode(mode){
 $('choosePC').onclick=()=>chooseMode('pc');
 $('chooseAndroid').onclick=()=>chooseMode('android');
  chooseMode('pc');
-function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);monsterSpawnAt=35;monsterActive=false;hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;document.body.classList.add('game-started');gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);monsterSpawnAt=95+Math.random()*25;monsterNextTeleport=0;monsterActive=false;hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;document.body.classList.add('game-started');gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
  $('micEnable').onclick=enableMicrophone;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
@@ -362,28 +362,47 @@ function interact(){
  }
  $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
 }
+function chooseMonsterRoom(){
+  const rooms=[];for(let z=-2;z>=-110;z-=12)for(const side of [-1,1])rooms.push({x:side*11.2,z});
+  const safe=rooms.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)>15);
+  const pool=safe.length?safe:rooms;return pool[Math.floor(Math.random()*pool.length)];
+}
+function placeMonsterInRoom(p,quiet=false){
+  monster.userData.roomX=p.x;monster.userData.roomZ=p.z;monsterSpawnKind='floor';
+  monster.position.set(p.x,0,p.z);monster.rotation.set(0,Math.atan2(player.x-p.x,player.z-p.z),0);
+  monster.userData.spawnTime=performance.now();monsterGlow.position.set(p.x,2,p.z);monsterGlow.intensity=quiet?3:8;
+  monsterNextTeleport=performance.now()+(quiet?18000:22000)+Math.random()*14000;
+}
 function spawnMonster(){
   monsterActive=true;monsterSeen=false;monsterMode='stalk';monsterAnimTime=0;
-  const candidates=[];for(let z=-8;z>-119;z-=12)candidates.push({x:-4.8,z},{x:4.8,z},{x:0,z:z-4});
-  const safe=candidates.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)>13);const pool=safe.length?safe:candidates;const p=pool[Math.floor(Math.random()*pool.length)];
-  monsterSpawnKind=Math.random()<.34?'ceiling':'floor';monster.position.set(p.x,monsterSpawnKind==='ceiling'?3.05:0,p.z);
-  monster.rotation.set(0,Math.atan2(player.x-p.x,player.z-p.z),0);monster.userData.spawnTime=performance.now();monsterGlow.position.set(p.x,2,p.z);monsterGlow.intensity=monsterSpawnKind==='ceiling'?12:8;
-  $('fade').style.transition='opacity .18s';$('fade').style.opacity='.24';setTimeout(()=>{$('fade').style.opacity='0'},220);
-  playTone(monsterSpawnKind==='ceiling'?58:42,1.4,.045,'sawtooth');$('hint').textContent=monsterSpawnKind==='ceiling'?'TAVANDAN BİR SES GELDİ...':'ARKANDA BİR ŞEY VAR...';
+  const p=chooseMonsterRoom();placeMonsterInRoom(p,false);
+  $('fade').style.transition='opacity .3s';$('fade').style.opacity='.18';setTimeout(()=>{$('fade').style.opacity='0'},340);
+  playTone(42,1.4,.035,'sawtooth');$('hint').textContent='Uzak bir odadan metalik bir ses geldi...';
+}
+function teleportMonsterRoom(){
+  const oldX=monster.userData.roomX,oldZ=monster.userData.roomZ,rooms=[];
+  for(let z=-2;z>=-110;z-=12)for(const side of [-1,1])rooms.push({x:side*11.2,z});
+  const options=rooms.filter(p=>Math.hypot(p.x-oldX,p.z-oldZ)>17&&Math.hypot(p.x-player.x,p.z-player.z)>12);
+  const pool=options.length?options:rooms.filter(p=>Math.hypot(p.x-oldX,p.z-oldZ)>17);
+  if(!pool.length)return;
+  const p=pool[Math.floor(Math.random()*pool.length)];
+  $('fade').style.transition='opacity .22s';$('fade').style.opacity='.12';setTimeout(()=>{$('fade').style.opacity='0'},260);
+  placeMonsterInRoom(p,true);
 }
 function monsterUpdate(dt,elapsed){
  // Canavar 35. saniyede koridorun sonunda görünür; eğilince oyuncuyu fark edemez.
  if(!monsterActive&&elapsed>=monsterSpawnAt){spawnMonster();}
  if(!monsterActive)return;
+ if(performance.now()>=monsterNextTeleport)teleportMonsterRoom();
  monsterAnimTime+=dt;const sinceSpawn=(performance.now()-(monster.userData.spawnTime||0))/1000;
  if(monsterSpawnKind==='ceiling'&&sinceSpawn<1.15){const t=THREE.MathUtils.smoothstep(sinceSpawn/1.15,0,1);monster.position.y=3.05*(1-t);}else monster.position.y=0;
  monster.rotation.z=Math.sin(monsterAnimTime*2.1)*.035;monster.rotation.x=Math.sin(monsterAnimTime*1.35)*.018;
  monsterGlow.position.set(monster.position.x,2,monster.position.z);monsterGlow.intensity=6+Math.sin(monsterAnimTime*5)*2;
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z;
- const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const targetX=heardRecently?lastHeardX:monster.position.x,targetZ=heardRecently?lastHeardZ:monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=monsterMode==='investigate'?(heardPower>2.8?1.05:.62):.035;if(heardRecently&&hd>.85){monster.position.x+=hx/(hd||1)*speed*dt;monster.position.z+=hz/(hd||1)*speed*dt;monster.rotation.y=Math.atan2(hx,hz);}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
+ const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const roomX=monster.userData.roomX??monster.position.x,roomZ=monster.userData.roomZ??monster.position.z;const targetX=heardRecently?THREE.MathUtils.clamp(lastHeardX,roomX-Math.sign(roomX)*3.35,roomX+Math.sign(roomX)*3.35):monster.position.x,targetZ=heardRecently?THREE.MathUtils.clamp(lastHeardZ,roomZ-3.7,roomZ+3.7):monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=monsterMode==='investigate'?(heardPower>2.8?1.05:.62):.035;if(heardRecently&&hd>.85){monster.position.x+=hx/(hd||1)*speed*dt;monster.position.z+=hz/(hd||1)*speed*dt;monster.rotation.y=Math.atan2(hx,hz);}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
  if(d<1.35&&performance.now()-lastHitAt>9000){
   lastHitAt=performance.now();health--;
-  if(health>0){player.x=0;player.z=7;monsterActive=false;monsterSpawnAt=elapsed+18+Math.random()*14;monsterMode='sleep';monsterSeen=false;$('hint').textContent='Bir süreliğine uzaklaştı... ama geri dönecek.';}
+  if(health>0){player.x=0;player.z=7;monsterActive=false;monsterSpawnAt=elapsed+35+Math.random()*20;monsterMode='sleep';monsterSeen=false;$('hint').textContent='Bir süreliğine uzaklaştı... ama geri dönecek.';}
   else{started=false;dead=true;$('fade').style.opacity='1';playTone(35,1,.08,'sawtooth');setTimeout(()=>{$('fade').style.opacity='0';$('screen').style.display='grid';$('screen').querySelector('p').textContent='Hastanede hayatta kalamadın. Yeniden denemek için oyuna başla.'},900);}
  }
 }
