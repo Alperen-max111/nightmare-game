@@ -221,7 +221,7 @@ function animate(){
   if(crossedWall&&Math.abs(nz-roomCenter)>2.3)canMove=false;
   if(Math.abs(nx)>7&&Math.abs(nz-roomCenter)>4.3)canMove=false;
   if(canMove&&Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
-  camera.position.x=player.x;camera.position.z=player.z;camera.position.y+=(crouching?1.05:1.68-camera.position.y)*Math.min(1,dt*12);
+  camera.position.x=player.x;camera.position.z=player.z;camera.position.y+=((crouching?1.05:1.68)-camera.position.y)*Math.min(1,dt*12);
   if(!hidden&&Math.abs(dx)+Math.abs(dz)>.015)makeNoise(crouching?.08:(wantsRun?4:1));
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
