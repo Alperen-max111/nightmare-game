@@ -10,7 +10,7 @@
 .panel{width:min(560px,94vw);padding:28px;background:linear-gradient(145deg,#111820f2,#06090df5);border:1px solid #66717b66;box-shadow:0 20px 90px #000;border-radius:12px}
 h1{font-size:clamp(38px,9vw,66px);letter-spacing:.24em;margin:0;color:#e6e8e9;text-shadow:0 0 28px #b6c3d044}h2{letter-spacing:.18em;margin-top:0}p{line-height:1.55;color:#bac2c9}.sub{font-size:11px;letter-spacing:.2em;color:#9ca8b1;margin:8px 0 24px}
 button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-radius:5px;padding:12px 16px;font-weight:700;letter-spacing:.08em}button.primary{background:#641f28;border-color:#a94b54}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap}
-#hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}#mission{position:absolute;top:16px;left:16px;padding:11px 14px;background:#030609b8;border-left:2px solid #9b454c;font-size:12px;letter-spacing:.08em}#status{position:absolute;right:16px;top:16px;background:#030609a8;padding:10px 12px;font-size:11px;line-height:1.6;color:#c2cbd1}#dot{position:absolute;left:50%;top:50%;width:3px;height:3px;background:#dce5e8;border-radius:50%;box-shadow:0 0 8px #fff}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 13px;background:#030609b8;font-size:12px;white-space:nowrap}
+#hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}#mission{position:absolute;top:16px;left:16px;padding:11px 14px;background:#030609b8;border-left:2px solid #9b454c;font-size:12px;letter-spacing:.08em}#status{position:absolute;right:16px;top:16px;background:#030609a8;padding:10px 12px;font-size:11px;line-height:1.6;color:#c2cbd1}#stamina{position:absolute;left:16px;bottom:18px;width:min(230px,42vw);padding:9px 11px;background:#030609c9;border:1px solid #ffffff22}#staminaLabel{font-size:10px;letter-spacing:.16em;color:#d4dce1;margin-bottom:6px}#staminaTrack{height:8px;background:#30383d;border-radius:8px;overflow:hidden}#staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#8bba83,#d6dca0);transition:width .12s}#dot{position:absolute;left:50%;top:50%;width:3px;height:3px;background:#dce5e8;border-radius:50%;box-shadow:0 0 8px #fff}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 13px;background:#030609b8;font-size:12px;white-space:nowrap}
 #mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}#stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border:1px solid #d5e0e055;border-radius:50%;background:#d5e0e010;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;left:39px;top:39px;border-radius:50%;background:#d5e0e055;border:1px solid #d5e0e099}#look{position:absolute;right:0;bottom:0;width:57%;height:70%;pointer-events:auto;touch-action:none}.mb{position:absolute;right:18px;bottom:24px;width:62px;height:62px;border-radius:50%;padding:5px;font-size:10px;pointer-events:auto;background:#101820c9}#run{right:92px;bottom:98px}#light{right:18px;bottom:98px}#use{right:92px;bottom:24px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#settings{display:none}
 @media(pointer:coarse){#mobile{display:block}}
@@ -19,7 +19,7 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 <body>
 <div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">İlk dakikada yaratık görünmez. Önce uzaktan sesler duyarsın. Sessiz kal.</p><div class="actions"><button class="primary" id="start">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · E etkileşim · F fener<br>Telefon: Sol joystick · Sağ alanla bakış · Ekran tuşları</p></div></div>
 <div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="40" max="180" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".65">Düşük</option><option value="1" selected>Orta</option><option value="1.5">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
-<div id="hud"><div id="mission">GÖREV: Güvenlik masasındaki anahtarı bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
+<div id="hud"><div id="mission">GÖREV: Güvenlik masasındaki anahtarı bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="run">KOŞ</button><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button></div><div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false;
 let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch=false;
 let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh;
-let sensitivity=1,quality=1,joystickSize=126,ambience=null,audioCtx=null;
+let sensitivity=1,quality=1,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
 const interactables=[],colliders=[];
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
@@ -97,8 +97,9 @@ $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
 $('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=quality>=1}resize();$('settings').style.display='none'};
-document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='f')toggleFlash()});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','shift',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+window.addEventListener('blur',()=>{keys={};runTouch=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 function toggleFlash(){flashOn=!flashOn;if(flash)flash.visible=flashOn}
 $('light').onclick=toggleFlash;$('use').onclick=interact;$('run').ontouchstart=e=>{e.preventDefault();runTouch=true};$('run').ontouchend=()=>runTouch=false;
@@ -119,7 +120,7 @@ function interact(){
 }
 function monsterUpdate(dt,elapsed){
  // 60 saniye boyunca yaratık sahnede görünmez ve takip etmez.
- if(elapsed<60)return;
+ if(elapsed<120)return;
  if(!monsterActive){monsterActive=true;monster.position.set(0,0,-29);monsterMode='stalk';playTone(42,2,.035,'sawtooth')}
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,d=Math.hypot(dx,dz);
  if(d<16&&!monsterSeen){monsterSeen=true;$('hint').textContent='Koridorun sonunda bir siluet var...';playTone(48,1.8,.04,'triangle')}
@@ -127,7 +128,7 @@ function monsterUpdate(dt,elapsed){
  let targetX=player.x,targetZ=player.z;
  if(monsterMode==='investigate'&&performance.now()-lastNoise<6500){targetX=player.x;targetZ=player.z}
  if(d<11&&monsterMode!=='investigate')monsterMode='hunt';
- let speed=monsterMode==='hunt'?1.25:monsterMode==='investigate'?.9:.35;
+ let speed=monsterMode==='hunt'?1.35:monsterMode==='investigate'?.75:.22;
  if(d>3.5||monsterMode==='hunt'){monster.position.x+=dx/(d||1)*speed*dt;monster.position.z+=dz/(d||1)*speed*dt}
  monster.rotation.y=Math.atan2(dx,dz);
  if(d<1.35){started=false;dead=true;$('fade').style.opacity='1';playTone(35,1,.08,'sawtooth');setTimeout(()=>{$('fade').style.opacity='0';$('screen').style.display='grid';$('screen').querySelector('p').textContent='Seni buldu. Bu kez daha sessiz ol.'},900)}
@@ -138,16 +139,20 @@ function animate(){
   let elapsed=(performance.now()-gameStart)/1000;
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
   let f=(keys.w?1:0)-(keys.s?1:0)-joy.y,r=(keys.d?1:0)-(keys.a?1:0)+joy.x;
-  let speed=(keys.shift||runTouch?4.1:2.25)*dt;
+  const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen;}
+  const wantsRun=(keys.shift||runTouch)&&inputLen>.08&&stamina>0&&!exhausted;
+  if(wantsRun){stamina=Math.max(0,stamina-30*dt);if(stamina===0)exhausted=true;}else{stamina=Math.min(100,stamina+19*dt);if(stamina>22)exhausted=false;}
+  let speed=(wantsRun?5.4:3.0)*dt;
   let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed;
   let nx=player.x+dx,nz=player.z+dz;
   if(Math.abs(nx)<4.45&&nz<9&&nz>-36.7){player.x=nx;player.z=nz}
   camera.position.set(player.x,1.68,player.z);
-  if(Math.abs(dx)+Math.abs(dz)>.015)makeNoise(keys.shift||runTouch?4:1);
+  if(Math.abs(dx)+Math.abs(dz)>.015)makeNoise(wantsRun?4:1);
+  $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
   scene.traverse(o=>{if(o.isPointLight&&o.userData.flicker)o.intensity=.55+Math.random()*.55});
   let nearKey=!hasKey&&Math.hypot(player.x+2.3,player.z+5)<2.1;
-  $('hint').textContent=nearKey?'E: Anahtarı al':elapsed<60?'Sessiz ol. Hastane çok sessiz...':'Etrafı kontrol et. Bir şey hareket etti.';
+  $('hint').textContent=nearKey?'E: Anahtarı al':elapsed<120?'Sessiz ol. Hastane çok sessiz...':'Etrafı kontrol et. Bir şey hareket etti.';
   $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>GEÇEN SÜRE: '+Math.floor(elapsed)+' SN';
   noiseLevel=Math.max(0,noiseLevel-dt*.5);
  }
