@@ -377,8 +377,12 @@ function updateHospitalDoors(dt){
 }
 function playDistantHospitalSound(){
  if(!started||!audioCtx||audioCtx.state==='suspended')return;
- const now=performance.now();if(now-lastAmbientAt<14000+Math.random()*12000)return;lastAmbientAt=now;
- const choice=Math.random();if(choice<.42){playTone(38+Math.random()*24,.8,.012,'sawtooth');}else if(choice<.76){playTone(180+Math.random()*90,.55,.009,'triangle');}else{playTone(65,.45,.018,'sine');}
+ const now=performance.now();if(now-lastAmbientAt<8500+Math.random()*8500)return;lastAmbientAt=now;
+ const choice=Math.random();
+ if(choice<.34){playTone(31+Math.random()*12,2.8,.022,'sawtooth');playTone(58+Math.random()*16,1.8,.012,'sine');}
+ else if(choice<.62){playTone(210+Math.random()*65,1.1,.012,'triangle');setTimeout(()=>playTone(95+Math.random()*35,.9,.016,'sawtooth'),420);}
+ else if(choice<.82){playTone(420+Math.random()*120,.22,.008,'sine');setTimeout(()=>playTone(52+Math.random()*18,1.4,.022,'triangle'),260);}
+ else{playTone(46,1.7,.025,'sawtooth');playTone(73,.8,.012,'sine');}
 }
 
  async function enableMicrophone(){
