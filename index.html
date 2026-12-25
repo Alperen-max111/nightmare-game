@@ -230,13 +230,13 @@ function build(){
  const wallMat=new THREE.MeshStandardMaterial({map:wallTex,normalMap:wallNormal,normalScale:new THREE.Vector2(.55,.55),roughness:.98});
  const roomWallMat=new THREE.MeshStandardMaterial({map:roomTex,roughness:1});
  const floorMat=new THREE.MeshStandardMaterial({map:floorTex,normalMap:floorNormal,normalScale:new THREE.Vector2(.42,.42),roughness:.96});
- addBox(0,-.22,-58,14,.4,140,floorMat);addBox(0,3.45,-58,14,.35,140,mat(0x252b30));
- for(let z=6;z>-132;z-=12){addBox(-7,1.6,z,.35,3.5,8,wallMat);addBox(7,1.6,z,.35,3.5,8,wallMat);}
+ addBox(0,-.22,-58,14,.4,140,floorMat);addBox(0,4.35,-58,14,.35,140,mat(0x252b30));
+ for(let z=6;z>-132;z-=12){addBox(-7,2.05,z,.35,4.3,8,wallMat);addBox(7,2.05,z,.35,4.3,8,wallMat);}
  // wall panels, trim and ceiling pipes
- for(let z=8;z>-128;z-=3){addBox(-6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false);addBox(6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false)}
- for(let x of [-2.8,2.8]){let pipe=addBox(x,3.05,-58,.09,.09,136,mat(0x555d61));pipe.rotation.z=.02}
+ for(let z=8;z>-128;z-=3){addBox(-6.78,2.0,z,.08,3.8,.06,mat(0x777a77),false);addBox(6.78,2.0,z,.08,3.8,.06,mat(0x777a77),false)}
+ for(let x of [-2.8,2.8]){let pipe=addBox(x,3.9,-58,.09,.09,136,mat(0x555d61));pipe.rotation.z=.02}
  // pools of cold light and flickering fixtures
- for(let z=5;z>-126;z-=9){addBox(0,3.22,z,1.8,.06,.35,new THREE.MeshStandardMaterial({color:0xc8d6df,emissive:0x8ba9bf,emissiveIntensity:.65,roughness:.35}));let l=new THREE.PointLight(0xa9c9e2,1.55,15);l.position.set(0,2.9,z);l.userData.flicker=true;flickerLights.push(l);scene.add(l)}
+ for(let z=5;z>-126;z-=9){addBox(0,4.12,z,1.8,.06,.35,new THREE.MeshStandardMaterial({color:0xc8d6df,emissive:0x8ba9bf,emissiveIntensity:.65,roughness:.35}));let l=new THREE.PointLight(0xa9c9e2,1.55,15);l.position.set(0,3.85,z);l.userData.flicker=true;flickerLights.push(l);scene.add(l)}
  // rooms with doors, patient beds and medical props
  // Generate the heavy door texture only once and reuse it for every door.
  const sharedDoorTexture=proceduralTexture('#343a3b',731);
@@ -245,8 +245,8 @@ function build(){
   for(let side of [-1,1]){
    addBox(side*11.2,-.005,z,8.2,.16,9.8,floorMat,false);
    let x=side*9.4;
-   addBox(side*11.2,1.55,z+5,8.2,3.1,.18,roomWallMat);addBox(side*11.2,1.55,z-5,8.2,3.1,.18,roomWallMat);addBox(side*15.3,1.55,z,.18,3.1,10,roomWallMat);addBox(side*11.2,3.15,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
-   addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
+   addBox(side*11.2,2.0,z+5,8.2,4,.18,roomWallMat);addBox(side*11.2,2.0,z-5,8.2,4,.18,roomWallMat);addBox(side*15.3,2.0,z,.18,4,10,roomWallMat);addBox(side*11.2,4.05,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.95,z+3.1,.18,3.9,.12,mat(0x777d7f),false);addBox(side*7,1.95,z-3.1,.18,3.9,.12,mat(0x777d7f),false);
+   addBox(side*7,3.85,z,.9,.08,.08,mat(0x777d7f),false);
    // Heavy, hinged ward door: it opens into the room and blocks the doorway while shut.
    const hinge=new THREE.Group();hinge.position.set(side*7,0,z-2.82);scene.add(hinge);
    const panel=new THREE.Mesh(new THREE.BoxGeometry(.16,2.82,5.55),sharedDoorMaterial);panel.position.set(0,1.41,2.77);panel.castShadow=false;hinge.add(panel);
@@ -315,7 +315,7 @@ function build(){
  for(const side of [-1,1]){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.012),seamMat);seam.position.set(side*.31,1.53,-.205);seam.rotation.z=side*.08;monster.add(seam);}
  for(let i=0;i<3;i++){const button=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),metalMat);button.position.set(.02,1.68-i*.17,-.285);monster.add(button);}
  for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.39,1.79,0);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.48,5,9),jacketMat);sleeve.rotation.z=-side*.22;sleeve.position.set(side*.06,-.28,0);arm.add(sleeve);const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),skinMat);hand.position.set(side*.12,-.58,-.02);arm.add(hand);monster.add(arm);if(side===1){const grip=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.22,10),new THREE.MeshStandardMaterial({color:0x282321,roughness:.8}));grip.position.set(.22,-.61,-.11);grip.rotation.x=.25;arm.add(grip);const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.48,.025),metalMat);blade.position.set(.22,-.94,-.11);blade.rotation.x=-.16;arm.add(blade);const guard=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.055),metalMat);guard.position.set(.22,-.72,-.11);arm.add(guard);}}
- monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);
+ monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);monster.visible=false;
  const menuRim=new THREE.PointLight(0x8f2432,22,10);menuRim.position.set(monster.position.x,2.1,-1.1);scene.add(menuRim);
  const menuFill=new THREE.PointLight(0x7f9bac,8,8);menuFill.position.set(monster.position.x-1.8,1.8,1);scene.add(menuFill);
  monsterGlow=new THREE.PointLight(0x9b2635,5,12);monsterGlow.position.set(0,2,-27);scene.add(monsterGlow);
@@ -335,7 +335,7 @@ function chooseMode(mode){
 $('choosePC').onclick=()=>chooseMode('pc');
 $('chooseAndroid').onclick=()=>chooseMode('android');
  chooseMode('pc');
-function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);monsterSpawnAt=95+Math.random()*25;monsterNextTeleport=0;monsterActive=false;hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;document.body.classList.add('game-started');gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monster.visible=false;monsterGlow.position.set(0,2,-27);monsterSpawnAt=95+Math.random()*25;monsterNextTeleport=0;monsterActive=false;hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;document.body.classList.add('game-started');gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
  $('micEnable').onclick=enableMicrophone;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
@@ -421,7 +421,7 @@ function chooseMonsterRoom(){
 }
 function placeMonsterInRoom(p,quiet=false){
   monster.userData.roomX=p.x;monster.userData.roomZ=p.z;monsterSpawnKind='floor';
-  monster.position.set(p.x,0,p.z);monster.rotation.set(0,Math.atan2(player.x-p.x,player.z-p.z),0);
+  monster.position.set(p.x,0,p.z);monster.rotation.set(0,Math.atan2(player.x-p.x,player.z-p.z),0);monster.visible=true;
   monster.userData.spawnTime=performance.now();monsterGlow.position.set(p.x,2,p.z);monsterGlow.intensity=quiet?3:8;
   monsterNextTeleport=performance.now()+(quiet?18000:22000)+Math.random()*14000;
 }
@@ -429,7 +429,7 @@ function spawnMonster(){
   monsterActive=true;monsterSeen=false;monsterMode='stalk';monsterAnimTime=0;
   const p=chooseMonsterRoom();placeMonsterInRoom(p,false);
   $('fade').style.transition='opacity .3s';$('fade').style.opacity='.18';setTimeout(()=>{$('fade').style.opacity='0'},340);
-  playTone(42,1.4,.035,'sawtooth');$('hint').textContent='Uzak bir odadan metalik bir ses geldi...';
+  playTone(34,2.2,.045,'sawtooth');playTone(185,1.15,.012,'triangle');setTimeout(()=>playTone(48,1.6,.03,'sine'),360);$('hint').textContent='Uzak bir odadan boğuk, metalik bir inilti geldi...';
 }
 function teleportMonsterRoom(){
   const oldX=monster.userData.roomX,oldZ=monster.userData.roomZ,rooms=[];
