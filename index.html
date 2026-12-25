@@ -57,6 +57,7 @@ let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stami
 const flickerLights=[];
 let monsterSpawnAt=95,monsterSpawnKind='floor',monsterAnimTime=0,monsterNextTeleport=0,monsterLegs=[],monsterStepClock=0;
 const interactables=[],colliders=[],relaySwitches=[];
+const hospitalDoors=[];let lastAmbientAt=0;
 let relaysActivated=0;
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
@@ -243,6 +244,13 @@ function build(){
    let x=side*9.4;
    addBox(side*11.2,1.55,z+5,8.2,3.1,.18,roomWallMat);addBox(side*11.2,1.55,z-5,8.2,3.1,.18,roomWallMat);addBox(side*15.3,1.55,z,.18,3.1,10,roomWallMat);addBox(side*11.2,3.15,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
    addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
+   // Heavy, hinged ward door: it opens into the room and blocks the doorway while shut.
+   const hinge=new THREE.Group();hinge.position.set(side*7,0,z-2.82);scene.add(hinge);
+   const doorMat=new THREE.MeshStandardMaterial({color:0x343a3b,roughness:.88,metalness:.12,map:proceduralTexture('#343a3b',Math.abs(z*7+side*19)+3)});
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.16,2.82,5.55),doorMat);panel.position.set(0,1.41,2.77);panel.castShadow=false;hinge.add(panel);
+   const inset=new THREE.Mesh(new THREE.BoxGeometry(.035,2.35,4.85),mat(0x242a2b));inset.position.set(side*.095,1.43,2.77);hinge.add(inset);
+   const handle=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshStandardMaterial({color:0x9b875e,metalness:.78,roughness:.3}));handle.position.set(-side*.16,1.12,2.35);hinge.add(handle);
+   hospitalDoors.push({hinge,side,z,open:false,anim:0,target:0});
    /* Detailed hospital-room GLB models are loaded after the room shells. */
   }
  }
@@ -332,6 +340,28 @@ $('look').addEventListener('pointerdown',e=>{if(inputMode!=='android')return;tou
 $('look').addEventListener('pointermove',e=>{if(inputMode==='android'&&touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.005*sensitivity;pitch-=(e.clientY-touchLook.y)*.005*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch));touchLook.x=e.clientX;touchLook.y=e.clientY}});
 $('look').addEventListener('pointerup',()=>touchLook=null);
 function makeNoise(amount){noiseLevel=Math.max(noiseLevel,amount);lastNoise=performance.now();lastHeardX=player.x;lastHeardZ=player.z;if(monsterActive&&amount>2)monsterMode='investigate'}
+function playDoorCreak(opening=true){
+ try{
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,dur=opening?1.15:.9;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  osc.type='sawtooth';osc.frequency.setValueAtTime(opening?105:145,now);osc.frequency.exponentialRampToValueAtTime(opening?48:62,now+dur);
+  filter.type='lowpass';filter.frequency.value=opening?520:680;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.055,now+.12);gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+dur);
+  const nDur=.42,buffer=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*nDur),audioCtx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+  const src=audioCtx.createBufferSource(),nf=audioCtx.createBiquadFilter(),ng=audioCtx.createGain();src.buffer=buffer;nf.type='bandpass';nf.frequency.value=opening?850:560;ng.gain.setValueAtTime(.0001,now);ng.gain.linearRampToValueAtTime(.028,now+.08);ng.gain.exponentialRampToValueAtTime(.0001,now+nDur);src.connect(nf);nf.connect(ng);ng.connect(audioCtx.destination);src.start(now);
+ }catch(e){}
+}
+function updateHospitalDoors(dt){
+ for(const d of hospitalDoors){d.anim+=(d.target-d.anim)*Math.min(1,dt*2.1);d.hinge.rotation.y=d.anim*(d.side>0?1:-1);}
+}
+function playDistantHospitalSound(){
+ if(!started||!audioCtx||audioCtx.state==='suspended')return;
+ const now=performance.now();if(now-lastAmbientAt<14000+Math.random()*12000)return;lastAmbientAt=now;
+ const choice=Math.random();if(choice<.42){playTone(38+Math.random()*24,.8,.012,'sawtooth');}else if(choice<.76){playTone(180+Math.random()*90,.55,.009,'triangle');}else{playTone(65,.45,.018,'sine');}
+}
+
  async function enableMicrophone(){
   if(!navigator.mediaDevices?.getUserMedia){$('micStatus').textContent='DESTEKLENMİYOR';$('hint').textContent='Mikrofon için HTTPS destekli güncel tarayıcı gerekli.';return;}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false},video:false});micContext=new (window.AudioContext||window.webkitAudioContext)();const source=micContext.createMediaStreamSource(micStream);micAnalyser=micContext.createAnalyser();micAnalyser.fftSize=1024;micAnalyser.smoothingTimeConstant=.72;micData=new Uint8Array(micAnalyser.fftSize);source.connect(micAnalyser);micEnabled=true;$('micStatus').textContent='AÇIK';$('micEnable').textContent='MİKROFON AÇIK';$('hint').textContent='Mikrofon hazır. Çevrendeki sesler canavar tarafından duyulabilir.';}catch(e){micEnabled=false;$('micStatus').textContent='İZİN YOK';$('hint').textContent='Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.';}
@@ -340,6 +370,8 @@ function makeNoise(amount){noiseLevel=Math.max(noiseLevel,amount);lastNoise=perf
 function interact(){
  if(!started)return;
  if(hidden){hidden=false;$('hint').textContent='Saklandığın yerden çıktın.';return;}
+ const nearbyDoor=hospitalDoors.find(d=>Math.abs(player.x-d.side*7)<2.15&&Math.abs(player.z-d.z)<3.25);
+ if(nearbyDoor){nearbyDoor.open=!nearbyDoor.open;nearbyDoor.target=nearbyDoor.open?1.42:0;playDoorCreak(nearbyDoor.open);makeNoise(nearbyDoor.open?3.4:3.8);$('hint').textContent=nearbyDoor.open?'Kapı ağır ağır açılıyor...':'Kapı gıcırdayarak kapandı...';return;}
  const elapsed=(performance.now()-gameStart)/1000;
  const locker=hideSpots.find(p=>Math.hypot(player.x-p.x,player.z-p.z)<1.7);
  if(locker){hidden=true;$('hint').textContent='GİZLENDİN. Canavar seni göremez. E ile çık.';return;}
@@ -428,6 +460,10 @@ function animate(){
   let canMove=true;
   const crossedWall=(Math.abs(player.x)<=7&&Math.abs(nx)>7)||(Math.abs(player.x)>7&&Math.abs(nx)<=7);
   const roomCenter=Math.round(nz/12)*12;
+  if(crossedWall){
+   const door=hospitalDoors.find(d=>d.side===(nx>0?1:-1)&&Math.abs(nz-d.z)<3.15);
+   if(!door||!door.open)canMove=false;
+  }
   if(crossedWall&&Math.abs(nz-roomCenter)>2.3)canMove=false;
   if(Math.abs(nx)>7&&Math.abs(nz-roomCenter)>4.3)canMove=false;
   if(canMove&&Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
@@ -445,6 +481,7 @@ function animate(){
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   updateMicrophone(dt);
   updateThrownBottles(dt);
+  updateHospitalDoors(dt);playDistantHospitalSound();
    monsterUpdate(dt,elapsed);
   updateHands(dt);
   for(let i=0;i<flickerLights.length;i++){const l=flickerLights[i];if(Math.random()<.012)l.intensity=.12;else l.intensity=1.15+Math.random()*.42;}
