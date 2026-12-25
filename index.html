@@ -80,22 +80,23 @@ function collectCampaignItem(item){
  if(item.kind==='fuse')fusesFound++;else filesFound++;
  updateMission();playTone(item.kind==='fuse'?620:480,.2,.04);
 }
-function makeGlove(color){
+function makeGlove(color,side='right'){
  const g=new THREE.Group(),gloveMat=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.12});
+ const mirror=side==='left'?-1:1;
  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.2,14),mat(0x222a31,.55,.45));cuff.rotation.x=Math.PI/2;cuff.position.z=.08;g.add(cuff);
  const palm=new THREE.Mesh(new THREE.BoxGeometry(.24,.22,.105),gloveMat);palm.position.z=-.055;g.add(palm);
  for(let i=0;i<4;i++){const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.105,4,7),gloveMat);finger.position.set((i-1.5)*.055,.14,-.075);finger.rotation.x=-.12;g.add(finger);}
- const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.038,.09,4,7),gloveMat);thumb.position.set(.15,.005,-.025);thumb.rotation.z=-.9;g.add(thumb);
+ const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.038,.09,4,7),gloveMat);thumb.position.set(.15*mirror,.005,-.025);thumb.rotation.z=-.9*mirror;g.add(thumb);
  const center=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshStandardMaterial({color:0x9ac9d6,metalness:.45,roughness:.35}));center.position.set(0,0,-.12);g.add(center);
  g.traverse(o=>{o.userData.ignoreHandRay=true;});return g;
 }
 function makeLauncher(side,color){
  const base=new THREE.Group();base.position.set(side==='right'?.43:-.43,-.32,-.62);camera.add(base);
- const glove=makeGlove(color);
+ const glove=makeGlove(color,side);
  const cableMat=new THREE.LineBasicMaterial({color:side==='right'?0x6aa6d4:0xd68a57,transparent:true,opacity:.92});
  const cableGeom=new THREE.BufferGeometry().setFromPoints(Array.from({length:9},()=>new THREE.Vector3()));
  const cable=new THREE.Line(cableGeom,cableMat);scene.add(cable);cable.visible=false;
- const hand=makeGlove(color);scene.add(hand);
+ const hand=makeGlove(color,side);scene.add(hand);
  return {side,base,hand,cable,active:false,elapsed:0,start:new THREE.Vector3(),target:new THREE.Vector3(),hitItem:null,hitKey:false,available:side==='right'};
 }
 function getGrabbableItem(object){
