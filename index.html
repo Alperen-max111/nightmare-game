@@ -12,7 +12,7 @@
 h1{font-size:clamp(38px,9vw,66px);letter-spacing:.24em;margin:0;color:#e6e8e9;text-shadow:0 0 28px #b6c3d044}h2{letter-spacing:.18em;margin-top:0}p{line-height:1.55;color:#bac2c9}.sub{font-size:11px;letter-spacing:.2em;color:#9ca8b1;margin:8px 0 24px}
 button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-radius:5px;padding:12px 16px;font-weight:700;letter-spacing:.08em}button.primary{background:#641f28;border-color:#a94b54}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap}
 #hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}#mission{position:absolute;top:16px;left:16px;padding:11px 14px;background:#030609b8;border-left:2px solid #9b454c;font-size:12px;letter-spacing:.08em}#status{position:absolute;right:16px;top:16px;background:#030609a8;padding:10px 12px;font-size:11px;line-height:1.6;color:#c2cbd1}#stamina{position:absolute;left:16px;bottom:18px;width:min(230px,42vw);padding:9px 11px;background:#030609c9;border:1px solid #ffffff22}#staminaLabel{font-size:10px;letter-spacing:.16em;color:#d4dce1;margin-bottom:6px}#staminaTrack{height:8px;background:#30383d;border-radius:8px;overflow:hidden}#staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#8bba83,#d6dca0);transition:width .12s}#dot{position:absolute;left:50%;top:50%;width:3px;height:3px;background:#dce5e8;border-radius:50%;box-shadow:0 0 8px #fff}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 13px;background:#030609b8;font-size:12px;white-space:nowrap}
-#mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}body.android-mode #mobile{display:block}body:not(.android-mode) #mobile{display:none!important}.choice-row{display:flex;gap:10px;margin:12px 0}.choice-row button{flex:1}.choice-row button.selected{background:#4d2730;border-color:#d58b92;box-shadow:0 0 0 1px #d58b9255}.device-note{font-size:11px;color:#91a0aa;margin:8px 0 16px}button:disabled{opacity:.4;cursor:not-allowed}#stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border:1px solid #d5e0e055;border-radius:50%;background:#d5e0e010;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;left:39px;top:39px;border-radius:50%;background:#d5e0e055;border:1px solid #d5e0e099}#look{position:absolute;right:0;bottom:0;width:57%;height:70%;pointer-events:auto;touch-action:none}.mb{position:absolute;right:18px;bottom:24px;width:62px;height:62px;border-radius:50%;padding:5px;font-size:10px;pointer-events:auto;background:#101820c9}#light{right:18px;bottom:98px}#use{right:92px;bottom:98px}#run{right:18px;bottom:24px}#crouch{right:92px;bottom:24px}#handRight{left:164px;bottom:24px}#handLeft{left:234px;bottom:24px}
+#mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}body.android-mode #mobile{display:block}body:not(.android-mode) #mobile{display:none!important}.choice-row{display:flex;gap:10px;margin:12px 0}.choice-row button{flex:1}.choice-row button.selected{background:#4d2730;border-color:#d58b92;box-shadow:0 0 0 1px #d58b9255}.device-note{font-size:11px;color:#91a0aa;margin:8px 0 16px}button:disabled{opacity:.4;cursor:not-allowed}#stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border:1px solid #d5e0e055;border-radius:50%;background:#d5e0e010;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;left:39px;top:39px;border-radius:50%;background:#d5e0e055;border:1px solid #d5e0e099}#look{position:absolute;right:0;bottom:0;width:57%;height:70%;pointer-events:auto;touch-action:none}.mb{position:absolute;right:18px;bottom:24px;width:62px;height:62px;border-radius:50%;padding:5px;font-size:10px;pointer-events:auto;background:#101820c9}#light{right:18px;bottom:98px}#use{right:92px;bottom:98px}#run{right:18px;bottom:24px}#crouch{right:92px;bottom:24px}#handRight{left:164px;bottom:24px}#handLeft{left:234px;bottom:24px}#throwBottle{left:304px;bottom:24px}
 #soundMeter{display:none;position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:4;width:66px;padding:12px 9px;background:#030609d9;border:1px solid #ffffff35;border-radius:9px;text-align:center;pointer-events:none}body.game-started #soundMeter{display:block}#soundMeter .meterTitle{font-size:9px;letter-spacing:.12em;color:#aebbc3;margin-bottom:9px}#soundTrack{height:170px;width:15px;margin:auto;background:#263038;border:1px solid #64717a;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end}#soundFill{height:3%;width:100%;background:linear-gradient(0deg,#65b879 0%,#e0c35d 58%,#d84e55 100%);transition:height .09s}#soundLevel{font-size:10px;font-weight:700;margin-top:9px;color:#b8c5cc}#micStatus{font-size:9px;color:#9ba8b0;margin-top:5px;line-height:1.3}#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#settings{display:none}
 /* Controls are selected explicitly from the start menu. */
 </style>
@@ -21,7 +21,7 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 <div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">60 dakikalık hayatta kalma görevi. 4 sigorta ve 4 hasta dosyası bul, jeneratörü çalıştır ve çıkışı aç. Dolaplarda saklanabilirsin.</p><p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em">ÖNCE CİHAZINI SEÇ</p><div class="choice-row"><button id="choosePC" type="button">PC · WASD</button><button id="chooseAndroid" type="button">ANDROID · JOYSTICK</button></div><div class="device-note" id="deviceNote">Kontrol tipini seçmeden oyun başlamaz.</div><div class="actions"><button class="primary" id="start" type="button">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button><button id="micEnable" type="button">MİKROFONU AÇ</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · Ctrl eğil · Sağ tık: sağ el · Sol tık: sol el<br>Android: Joystick · Ekran tuşları · Sağ el tuşu</p></div></div>
 <div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="20" max="350" step="5" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".55">Düşük</option><option value=".8" selected>Orta</option><option value="1">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
 <div id="atmosphere"></div><div id="grain"></div><div id="hud"><div id="mission">GÖREV: 4 sigorta ve 4 hasta dosyası bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button><button class="mb" id="run">KOŞ</button><button class="mb" id="crouch">EĞİL</button><button class="mb" id="handRight">SAĞ EL</button><button class="mb" id="handLeft">SOL EL</button></div><div id="soundMeter"><div class="meterTitle">MİKROFON SESİ</div><div id="soundTrack"><div id="soundFill"></div></div><div id="soundLevel">DÜŞÜK</div><div id="micStatus">KAPALI</div></div><div id="fade"></div>
+<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button><button class="mb" id="run">KOŞ</button><button class="mb" id="crouch">EĞİL</button><button class="mb" id="handRight">SAĞ EL</button><button class="mb" id="handLeft">SOL EL</button><button class="mb" id="throwBottle">ŞİŞE AT</button></div><div id="soundMeter"><div class="meterTitle">MİKROFON SESİ</div><div id="soundTrack"><div id="soundFill"></div></div><div id="soundLevel">DÜŞÜK</div><div id="micStatus">KAPALI</div></div><div id="fade"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -48,6 +48,7 @@ let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch
 let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh,monsterGlow;
 let fusesFound=0,filesFound=0,generatorPowered=false,hidden=false,health=5,lastHitAt=0;
 const collectibles=[],hideSpots=[],GAME_LENGTH=3600;
+const bottles=[],thrownBottles=[];let bottlesHeld=0;
 const handLaunchers={right:null,left:null};
 let leftHandUnlocked=false;
 const handRaycaster=new THREE.Raycaster();
@@ -79,6 +80,25 @@ function collectCampaignItem(item){
  item.collected=true;scene.remove(item.mesh);
  if(item.kind==='fuse')fusesFound++;else filesFound++;
  updateMission();playTone(item.kind==='fuse'?620:480,.2,.04);
+}
+function addBottle(x,z){
+ const group=new THREE.Group();const glass=new THREE.MeshPhysicalMaterial({color:0x6d9c83,roughness:.12,metalness:.05,transparent:true,opacity:.72,transmission:.28,thickness:.35});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.42,14),glass);body.position.y=.25;group.add(body);
+ const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(.055,.105,.11,14),glass);shoulder.position.y=.515;group.add(shoulder);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.052,.16,12),glass);neck.position.y=.64;group.add(neck);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.048,.048,.055,12),mat(0x9c9b82,.55,.35));cap.position.y=.745;group.add(cap);
+ const label=new THREE.Mesh(new THREE.CylinderGeometry(.106,.106,.13,14,1,true),new THREE.MeshStandardMaterial({color:0xddd8c6,roughness:.85}));label.position.y=.29;group.add(label);
+ group.position.set(x,.02,z);scene.add(group);bottles.push({mesh:group,collected:false});
+}
+function throwBottle(){
+ if(!started)return;if(bottlesHeld<=0){$('hint').textContent='Önce yerdeki bir şişeyi E ile al.';return;}
+ bottlesHeld--;const dir=camera.getWorldDirection(new THREE.Vector3()).normalize();const mesh=new THREE.Group();
+ const glass=new THREE.MeshPhysicalMaterial({color:0x6d9c83,roughness:.12,transparent:true,opacity:.72,transmission:.2});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.42,12),glass);body.position.y=.25;mesh.add(body);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.052,.16,10),glass);neck.position.y=.54;mesh.add(neck);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.048,.048,.05,10),mat(0x9c9b82));cap.position.y=.65;mesh.add(cap);
+ const origin=camera.getWorldPosition(new THREE.Vector3()).addScaledVector(dir,.65);mesh.position.copy(origin);scene.add(mesh);
+ thrownBottles.push({mesh,velocity:dir.multiplyScalar(10).add(new THREE.Vector3(0,3.4,0)),age:0,landed:false});$('hint').textContent='Şişeyi fırlattın! Çarpma sesine dikkat et.';playTone(520,.08,.025);
+}
+function updateThrownBottles(dt){for(let i=thrownBottles.length-1;i>=0;i--){const b=thrownBottles[i];if(b.landed)continue;b.age+=dt;b.velocity.y-=9.8*dt;b.mesh.position.addScaledVector(b.velocity,dt);b.mesh.rotation.x+=dt*8;b.mesh.rotation.z+=dt*5;if(b.mesh.position.y<=.12&&b.age>.18){b.mesh.position.y=.12;b.landed=true;lastHeardX=b.mesh.position.x;lastHeardZ=b.mesh.position.z;lastNoise=performance.now();noiseLevel=5;monsterMode='investigate';playTone(125,.42,.12,'triangle');setTimeout(()=>{if(b.mesh.parent)scene.remove(b.mesh);},18000);}}
 }
 function makeGlove(color,side='right'){
  const g=new THREE.Group(),gloveMat=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.12});
@@ -247,50 +267,27 @@ function build(){
  exitMesh=addBox(0,1.35,-128,2.7,2.7,.22,mat(0x302326));addBox(0,2.65,-127.87,1.1,.08,.04,mat(0x8a3337),false);
  // hide lockers and curtains
  for(let z of [-8,-26,-44,-62,-80,-98,-116]){for(let side of [-1,1]){addBox(side*6.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(side*6.1,1.25,z-.42,.62,2.35,.04,mat(0x485258));hideSpots.push({x:side*6.1,z});}}
- // Uzun siyah saçlı, soluk tenli ve beyaz elbiseli özgün hayalet karakter
+ // Hastane odalarına bırakılmış, toplanabilir cam şişeler
+ for(let z of [-5,-17,-29,-41,-53,-65,-77,-89,-101,-113])for(const side of [-1,1])addBottle(side*10.2,z);
+ // Koyu kıyafetli, gerçekçi dokulu özgün hastane görevlisi
  monster=new THREE.Group();
- const hairMat=new THREE.MeshStandardMaterial({color:0x050608,roughness:.96,metalness:0});
- const dressMat=new THREE.MeshStandardMaterial({color:0xd6d3c7,roughness:1,metalness:0});
- const skinMat=new THREE.MeshStandardMaterial({color:0xaaa9a1,roughness:.98});
- const shadowMat=new THREE.MeshStandardMaterial({color:0x161719,roughness:1});
- // worn, long white hospital gown
- const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.22,.68,1.62,24,3),dressMat);skirt.position.y=.88;monster.add(skirt);
-  monsterLegs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.19,.38,0);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.34,4,8),dressMat);shin.position.y=-.16;leg.add(shin);const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.075,.25),new THREE.MeshStandardMaterial({color:0x242326,roughness:.9}));foot.position.set(0,-.37,-.055);leg.add(foot);monster.add(leg);monsterLegs.push(leg);}
- const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,12),dressMat);upper.position.y=1.78;monster.add(upper);
- // narrow neck and pale face, mostly hidden by hair
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.22,10),skinMat);neck.position.y=2.18;monster.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.255,20,16),skinMat);head.position.set(0,2.42,-.02);head.scale.set(.9,1.13,.86);monster.add(head);
- // hair cap and thick curtain at the back
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.29,18,14),hairMat);cap.position.set(0,2.48,.025);cap.scale.set(1.15,1.12,1.18);monster.add(cap);
- const backHair=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),hairMat);backHair.position.set(0,2.0,.12);backHair.scale.set(1.12,1.75,.88);monster.add(backHair);
- // individual curved strands fall over the face and down the shoulders
- for(let i=0;i<30;i++){
-  const x0=-.29+(i/29)*.58,side=x0<0?-1:1;
-  const endY=.62+((i%5)*.055),wave=((i%4)-1.5)*.045;
-  const curve=new THREE.CatmullRomCurve3([
-   new THREE.Vector3(x0*.72,2.68,-.105),
-   new THREE.Vector3(x0,2.28,-.285),
-   new THREE.Vector3(x0+wave,1.78,-.31),
-   new THREE.Vector3(x0+wave*1.4,1.18,-.25),
-   new THREE.Vector3(x0+wave,endY,-.15)
-  ]);
-  const strand=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.018+(i%3)*.004,5,false),hairMat);monster.add(strand);
- }
- // loose side locks hang past both shoulders
- for(const side of [-1,1])for(let j=0;j<5;j++){
-  const x=side*(.22+j*.035),curve=new THREE.CatmullRomCurve3([
-   new THREE.Vector3(side*.20,2.55,.0),
-   new THREE.Vector3(side*.34,2.05,-.02),
-   new THREE.Vector3(side*.42,1.45,-.015),
-   new THREE.Vector3(side*(.34+j*.045),.7+(j%2)*.08,.015)
-  ]);
-  monster.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,.035,6,false),hairMat));
- }
- // slim arms and pale hands hanging beside the gown
- for(const side of [-1,1]){
-  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,4,8),dressMat);sleeve.position.set(side*.34,1.55,.02);sleeve.rotation.z=-side*.12;monster.add(sleeve);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skinMat);hand.position.set(side*.38,1.02,.02);hand.scale.set(.72,1.45,.55);monster.add(hand);
- }
+ const skinMat=new THREE.MeshStandardMaterial({color:0xb28d78,roughness:.88,map:proceduralTexture('#8b6b59',31)});
+ const jacketMat=new THREE.MeshStandardMaterial({color:0x20252a,roughness:.96,map:proceduralTexture('#252a2e',17)});
+ const pantsMat=new THREE.MeshStandardMaterial({color:0x11161b,roughness:1,map:proceduralTexture('#171b20',23)});
+ const hairMat=new THREE.MeshStandardMaterial({color:0x17191b,roughness:.98,map:proceduralTexture('#191a1b',9)});
+ const metalMat=new THREE.MeshStandardMaterial({color:0x9da8ad,metalness:.88,roughness:.22});
+ const shirtMat=new THREE.MeshStandardMaterial({color:0x4a4540,roughness:.95});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.62,6,12),jacketMat);torso.position.y=1.52;torso.scale.set(1.05,1.08,.72);monster.add(torso);
+ const collar=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.12),shirtMat);collar.position.set(0,1.98,-.015);monster.add(collar);
+ monsterLegs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.19,.76,0);const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.38,5,9),pantsMat);thigh.position.y=-.18;leg.add(thigh);const boot=new THREE.Mesh(new THREE.BoxGeometry(.17,.13,.32),new THREE.MeshStandardMaterial({color:0x111315,roughness:.9}));boot.position.set(0,-.48,-.055);leg.add(boot);monster.add(leg);monsterLegs.push(leg);}
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.22,12),skinMat);neck.position.y=2.04;monster.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.265,24,18),skinMat);head.position.set(0,2.32,-.035);head.scale.set(.92,1.12,.9);monster.add(head);
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.275,20,14),hairMat);hairCap.position.set(0,2.51,.015);hairCap.scale.set(1.08,.68,1.02);monster.add(hairCap);
+ for(const side of [-1,1]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.22,4,7),hairMat);lock.position.set(side*.235,2.35,.005);lock.rotation.z=side*.12;monster.add(lock);}
+ const browMat=new THREE.MeshStandardMaterial({color:0x302722,roughness:1});for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshStandardMaterial({color:0x171719,roughness:.3}));eye.position.set(side*.095,2.34,-.265);monster.add(eye);const brow=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.035),browMat);brow.position.set(side*.095,2.405,-.265);brow.rotation.z=side*-.08;monster.add(brow);}
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.055,.16,8),skinMat);nose.rotation.x=-Math.PI/2;nose.position.set(0,2.28,-.29);monster.add(nose);
+ const beard=new THREE.Mesh(new THREE.SphereGeometry(.19,14,10),hairMat);beard.position.set(0,2.17,-.16);beard.scale.set(1,.48,.55);monster.add(beard);
+ for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.39,1.79,0);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.48,5,9),jacketMat);sleeve.rotation.z=-side*.22;sleeve.position.set(side*.06,-.28,0);arm.add(sleeve);const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),skinMat);hand.position.set(side*.12,-.58,-.02);arm.add(hand);monster.add(arm);if(side===1){const grip=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.22,10),new THREE.MeshStandardMaterial({color:0x282321,roughness:.8}));grip.position.set(.22,-.61,-.11);grip.rotation.x=.25;arm.add(grip);const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.48,.025),metalMat);blade.position.set(.22,-.94,-.11);blade.rotation.x=-.16;arm.add(blade);const guard=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.055),metalMat);guard.position.set(.22,-.72,-.11);arm.add(guard);}}
  monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);
  const menuRim=new THREE.PointLight(0x8f2432,22,10);menuRim.position.set(monster.position.x,2.1,-1.1);scene.add(menuRim);
  const menuFill=new THREE.PointLight(0x7f9bac,8,8);menuFill.position.set(monster.position.x-1.8,1.8,1);scene.add(menuFill);
@@ -319,13 +316,13 @@ $('closeSettings').onclick=()=>{$('settings').style.display='none'};
 $('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=false}resize();$('settings').style.display='none'};
 document.addEventListener('contextmenu',e=>{if(started&&inputMode==='pc')e.preventDefault();});
 document.addEventListener('mousedown',e=>{if(!started||inputMode!=='pc')return;if(e.button===2)fireHand('right');else if(e.button===0)fireHand('left');});
-document.addEventListener('keydown',e=>{if(e.key==='F4'){e.preventDefault();if(document.pointerLockElement)document.exitPointerLock();return;}if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' ','control'].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
+document.addEventListener('keydown',e=>{if(e.key==='F4'){e.preventDefault();if(document.pointerLockElement)document.exitPointerLock();return;}if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' ','control'].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='g')throwBottle();if(k==='f')toggleFlash()});
 document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener('blur',()=>{keys={};runTouch=false;crouchTouch=false;});
 renderer?.domElement?.addEventListener('click',()=>{if(inputMode==='pc'&&started&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
  document.addEventListener('mousemove',e=>{if(inputMode==='pc'&&document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 function toggleFlash(){flashOn=!flashOn;if(flash)flash.visible=flashOn}
-$('light').onclick=()=>{if(inputMode==='android')toggleFlash()};$('use').onclick=()=>{if(inputMode==='android')interact()};$('handRight').onclick=()=>{if(inputMode==='android')fireHand('right')};$('handLeft').onclick=()=>{if(inputMode==='android')fireHand('left')};$('run').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();runTouch=true;$('run').setPointerCapture(e.pointerId)}});$('run').addEventListener('pointerup',()=>runTouch=false);$('run').addEventListener('pointercancel',()=>runTouch=false);$('crouch').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();crouchTouch=true;$('crouch').setPointerCapture(e.pointerId)}});$('crouch').addEventListener('pointerup',()=>crouchTouch=false);$('crouch').addEventListener('pointercancel',()=>crouchTouch=false);
+$('light').onclick=()=>{if(inputMode==='android')toggleFlash()};$('use').onclick=()=>{if(inputMode==='android')interact()};$('handRight').onclick=()=>{if(inputMode==='android')fireHand('right')};$('handLeft').onclick=()=>{if(inputMode==='android')fireHand('left')};$('throwBottle').onclick=()=>{if(inputMode==='android')throwBottle()};$('run').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();runTouch=true;$('run').setPointerCapture(e.pointerId)}});$('run').addEventListener('pointerup',()=>runTouch=false);$('run').addEventListener('pointercancel',()=>runTouch=false);$('crouch').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();crouchTouch=true;$('crouch').setPointerCapture(e.pointerId)}});$('crouch').addEventListener('pointerup',()=>crouchTouch=false);$('crouch').addEventListener('pointercancel',()=>crouchTouch=false);
 const stick=$('stick'),nub=$('nub');let stickId=null;
 stick.addEventListener('pointerdown',e=>{if(inputMode!=='android')return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});
 stick.addEventListener('pointermove',e=>{if(inputMode==='android'&&stickId===e.pointerId)joyMove(e)});
@@ -348,6 +345,8 @@ function interact(){
  if(locker){hidden=true;$('hint').textContent='GİZLENDİN. Canavar seni göremez. E ile çık.';return;}
  const item=collectibles.find(o=>!o.collected&&Math.hypot(player.x-o.x,player.z-o.z)<2.1);
  if(item){item.collected=true;scene.remove(item.mesh);if(item.kind==='fuse')fusesFound++;else filesFound++;updateMission();playTone(item.kind==='fuse'?620:480,.2,.04);return;}
+ const bottle=bottles.find(o=>!o.collected&&Math.hypot(player.x-o.mesh.position.x,player.z-o.mesh.position.z)<1.8);
+ if(bottle){bottle.collected=true;scene.remove(bottle.mesh);bottlesHeld++;$('hint').textContent='Şişeyi aldın ('+bottlesHeld+'). G ile fırlat.';playTone(560,.12,.035);return;}
  if(!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1){hasKey=true;scene.remove(keyMesh);$('hint').textContent='Güvenlik anahtar kartını aldın.';playTone(740,.15,.04);return;}
  if(Math.hypot(player.x,player.z+114)<2.8){
   if(fusesFound>=4&&filesFound>=4&&relaysActivated>=3){generatorPowered=true;updateMission();$('hint').textContent='JENERATÖR ÇALIŞTI. TAHLİYE KAPISINA GİT!';playTone(90,1,.06,'sawtooth');}
@@ -404,7 +403,7 @@ function monsterUpdate(dt,elapsed){
  monster.rotation.z=Math.sin(monsterAnimTime*2.1)*.035;monster.rotation.x=Math.sin(monsterAnimTime*1.35)*.018;
  monsterGlow.position.set(monster.position.x,2,monster.position.z);monsterGlow.intensity=6+Math.sin(monsterAnimTime*5)*2;
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z;
- const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const roomX=monster.userData.roomX??monster.position.x,roomZ=monster.userData.roomZ??monster.position.z;const targetX=heardRecently?THREE.MathUtils.clamp(lastHeardX,roomX-Math.sign(roomX)*3.35,roomX+Math.sign(roomX)*3.35):monster.position.x,targetZ=heardRecently?THREE.MathUtils.clamp(lastHeardZ,roomZ-3.7,roomZ+3.7):monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=heardRecently?5.4:0;if(heardRecently&&hd>.35){monster.position.x+=hx/(hd||1)*Math.min(hd,speed*dt);monster.position.z+=hz/(hd||1)*Math.min(hd,speed*dt);monster.rotation.y=Math.atan2(hx,hz);const stride=monsterAnimTime*13;monsterLegs.forEach((leg,i)=>{leg.rotation.x=Math.sin(stride+i*Math.PI)*.62;leg.position.y=.38+Math.max(0,Math.sin(stride+i*Math.PI))*.045;});monsterStepClock+=dt;if(monsterStepClock>.43){monsterStepClock=0;playMonsterStep();}}else{monsterLegs.forEach(leg=>{leg.rotation.x*=.78;leg.position.y+=(.38-leg.position.y)*.2;});monsterStepClock=0;}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
+ const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const targetX=heardRecently?lastHeardX:monster.position.x,targetZ=heardRecently?lastHeardZ:monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=heardRecently?5.4:0;if(heardRecently&&hd>.35){monster.position.x+=hx/(hd||1)*Math.min(hd,speed*dt);monster.position.z+=hz/(hd||1)*Math.min(hd,speed*dt);monster.rotation.y=Math.atan2(hx,hz);const stride=monsterAnimTime*13;monsterLegs.forEach((leg,i)=>{leg.rotation.x=Math.sin(stride+i*Math.PI)*.62;leg.position.y=.38+Math.max(0,Math.sin(stride+i*Math.PI))*.045;});monsterStepClock+=dt;if(monsterStepClock>.43){monsterStepClock=0;playMonsterStep();}}else{monsterLegs.forEach(leg=>{leg.rotation.x*=.78;leg.position.y+=(.38-leg.position.y)*.2;});monsterStepClock=0;}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
  if(d<1.35&&performance.now()-lastHitAt>9000){
   lastHitAt=performance.now();health--;
   if(health>0){player.x=0;player.z=7;monsterActive=false;monsterSpawnAt=elapsed+35+Math.random()*20;monsterMode='sleep';monsterSeen=false;$('hint').textContent='Bir süreliğine uzaklaştı... ama geri dönecek.';}
@@ -445,14 +444,16 @@ function animate(){
   camera.rotation.z+=(moving?Math.sin(bobPhase*.5)*(wantsRun?.012:.006):0-camera.rotation.z)*Math.min(1,dt*5);
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   updateMicrophone(dt);
+  updateThrownBottles(dt);
    monsterUpdate(dt,elapsed);
   updateHands(dt);
   for(let i=0;i<flickerLights.length;i++){const l=flickerLights[i];if(Math.random()<.012)l.intensity=.12;else l.intensity=1.15+Math.random()*.42;}
   let nearKey=!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1;
   const nearItem=collectibles.find(o=>!o.collected&&Math.hypot(player.x-o.x,player.z-o.z)<2.1);
+  const nearBottle=bottles.find(o=>!o.collected&&Math.hypot(player.x-o.mesh.position.x,player.z-o.mesh.position.z)<1.8);
   const nearHide=hideSpots.some(p=>Math.hypot(player.x-p.x,player.z-p.z)<1.7);
   const nearGenerator=Math.hypot(player.x,player.z+114)<2.8;
-  $('hint').textContent=hidden?'GİZLENDİN — E ile çık':crouching?'EĞİLDİN — CANAVAR SENİ GÖREMEZ':nearItem?'E: '+(nearItem.kind==='fuse'?'Sigortayı al':'Hasta dosyasını al'):nearHide?'E: Dolapta saklan':nearKey?'E: Anahtar kartını al':nearGenerator?'E: Jeneratörü çalıştır':elapsed<180?'Sessiz ol. Uzakta bir ses var.':elapsed<GAME_LENGTH?'Hastanede bir şey dolaşıyor. Hayatta kal.':'Tahliye kapısı artık açılabilir.';
+  $('hint').textContent=hidden?'GİZLENDİN — E ile çık':crouching?'EĞİLDİN — CANAVAR SENİ GÖREMEZ':nearItem?'E: '+(nearItem.kind==='fuse'?'Sigortayı al':'Hasta dosyasını al'):nearBottle?'E: Şişeyi al · G: fırlat ('+bottlesHeld+')':nearHide?'E: Dolapta saklan':nearKey?'E: Anahtar kartını al':nearGenerator?'E: Jeneratörü çalıştır':elapsed<180?'Sessiz ol. Uzakta bir ses var.':elapsed<GAME_LENGTH?'Hastanede bir şey dolaşıyor. Hayatta kal.':'Tahliye kapısı artık açılabilir.';
   if($('crouch'))$('crouch').style.borderColor=crouching?'#8bbf8e':'#65717a';
   const remaining=Math.max(0,Math.ceil(GAME_LENGTH-elapsed)),mm=String(Math.floor(remaining/60)).padStart(2,'0'),ss=String(remaining%60).padStart(2,'0');
   $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>SAĞLIK: '+health+'/5<br>TAHLİYE: '+mm+':'+ss;
