@@ -168,6 +168,23 @@ function loadHospitalAssets(){
 function playTone(freq,duration,vol=.025,type='sine'){
  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}
 }
+let stepClock=0,bobPhase=0,lastStepAt=0;
+function playFootstep(running=false,crouched=false){
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,duration=running?.16:.12;
+  const buffer=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*duration),audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+  const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  src.buffer=buffer;filter.type='lowpass';filter.frequency.value=crouched?180:running?420:280;
+  gain.gain.setValueAtTime(crouched?.035:running?.12:.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start(now);src.stop(now+duration);
+  const thump=audioCtx.createOscillator(),tg=audioCtx.createGain();thump.type='sine';thump.frequency.setValueAtTime(running?75:58,now);thump.frequency.exponentialRampToValueAtTime(32,now+.09);
+  tg.gain.setValueAtTime(crouched?.018:running?.07:.045,now);tg.gain.exponentialRampToValueAtTime(.001,now+.1);thump.connect(tg);tg.connect(audioCtx.destination);thump.start(now);thump.stop(now+.11);
+ }catch(e){}
+}
 function build(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.FogExp2(0x10151a,.023);
  camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
@@ -363,8 +380,17 @@ function animate(){
   if(crossedWall&&Math.abs(nz-roomCenter)>2.3)canMove=false;
   if(Math.abs(nx)>7&&Math.abs(nz-roomCenter)>4.3)canMove=false;
   if(canMove&&Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
-  camera.position.x=player.x;camera.position.z=player.z;camera.position.y+=((crouching?1.05:1.68)-camera.position.y)*Math.min(1,dt*12);
-  if(!hidden&&Math.abs(dx)+Math.abs(dz)>.015)makeNoise(crouching?.08:(wantsRun?4:1));
+  const moving=!hidden&&inputLen>.08&&Math.abs(dx)+Math.abs(dz)>.008;
+  if(moving){
+   bobPhase+=dt*(wantsRun?13:crouching?5:8);
+   stepClock+=dt;
+   const stepGap=crouching?.82:wantsRun?.34:.52;
+   if(stepClock>=stepGap){stepClock=0;playFootstep(wantsRun,crouching);}
+   makeNoise(crouching?.08:(wantsRun?4:1));
+  }else{stepClock=0;bobPhase*=Math.max(0,1-dt*7);}
+  const targetY=(crouching?1.05:1.68)+(moving?Math.sin(bobPhase)*(wantsRun?.055:crouching?.012:.028):0);
+  camera.position.x=player.x;camera.position.z=player.z;camera.position.y+=(targetY-camera.position.y)*Math.min(1,dt*12);
+  camera.rotation.z+=(moving?Math.sin(bobPhase*.5)*(wantsRun?.012:.006):0-camera.rotation.z)*Math.min(1,dt*5);
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
   updateHands(dt);
