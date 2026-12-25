@@ -27,9 +27,11 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const gltfLoader=new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const ktx2Loader=new KTX2Loader();
 ktx2Loader.setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/");
 const textureLoader=new THREE.TextureLoader();
