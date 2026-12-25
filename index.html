@@ -11,16 +11,16 @@
 #screen .panel{margin-left:3vw;margin-right:auto;width:min(520px,46vw)}@media(max-width:760px){#screen .panel{width:min(560px,94vw);margin:auto}}\nh1{font-size:clamp(38px,9vw,66px);letter-spacing:.24em;margin:0;color:#e6e8e9;text-shadow:0 0 28px #b6c3d044}h2{letter-spacing:.18em;margin-top:0}p{line-height:1.55;color:#bac2c9}.sub{font-size:11px;letter-spacing:.2em;color:#9ca8b1;margin:8px 0 24px}
 button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-radius:5px;padding:12px 16px;font-weight:700;letter-spacing:.08em}button.primary{background:#641f28;border-color:#a94b54}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap}
 #hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}#mission{position:absolute;top:16px;left:16px;padding:11px 14px;background:#030609b8;border-left:2px solid #9b454c;font-size:12px;letter-spacing:.08em}#status{position:absolute;right:16px;top:16px;background:#030609a8;padding:10px 12px;font-size:11px;line-height:1.6;color:#c2cbd1}#stamina{position:absolute;left:16px;bottom:18px;width:min(230px,42vw);padding:9px 11px;background:#030609c9;border:1px solid #ffffff22}#staminaLabel{font-size:10px;letter-spacing:.16em;color:#d4dce1;margin-bottom:6px}#staminaTrack{height:8px;background:#30383d;border-radius:8px;overflow:hidden}#staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#8bba83,#d6dca0);transition:width .12s}#dot{position:absolute;left:50%;top:50%;width:3px;height:3px;background:#dce5e8;border-radius:50%;box-shadow:0 0 8px #fff}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 13px;background:#030609b8;font-size:12px;white-space:nowrap}
-#mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}#stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border:1px solid #d5e0e055;border-radius:50%;background:#d5e0e010;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;left:39px;top:39px;border-radius:50%;background:#d5e0e055;border:1px solid #d5e0e099}#look{position:absolute;right:0;bottom:0;width:57%;height:70%;pointer-events:auto;touch-action:none}.mb{position:absolute;right:18px;bottom:24px;width:62px;height:62px;border-radius:50%;padding:5px;font-size:10px;pointer-events:auto;background:#101820c9}#run{right:92px;bottom:98px}#light{right:18px;bottom:98px}#use{right:92px;bottom:24px}
+#mobile{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}body.android-mode #mobile{display:block}body:not(.android-mode) #mobile{display:none!important}.choice-row{display:flex;gap:10px;margin:12px 0}.choice-row button{flex:1}.choice-row button.selected{background:#4d2730;border-color:#d58b92;box-shadow:0 0 0 1px #d58b9255}.device-note{font-size:11px;color:#91a0aa;margin:8px 0 16px}button:disabled{opacity:.4;cursor:not-allowed}#stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border:1px solid #d5e0e055;border-radius:50%;background:#d5e0e010;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;left:39px;top:39px;border-radius:50%;background:#d5e0e055;border:1px solid #d5e0e099}#look{position:absolute;right:0;bottom:0;width:57%;height:70%;pointer-events:auto;touch-action:none}.mb{position:absolute;right:18px;bottom:24px;width:62px;height:62px;border-radius:50%;padding:5px;font-size:10px;pointer-events:auto;background:#101820c9}#light{right:18px;bottom:98px}#use{right:92px;bottom:98px}#run{right:18px;bottom:24px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#settings{display:none}
-@media(pointer:coarse){#mobile{display:block}}
+/* Controls are selected explicitly from the start menu. */
 </style>
 </head>
 <body>
-<div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">60 dakikalık hayatta kalma görevi. 4 sigorta ve 4 hasta dosyası bul, jeneratörü çalıştır ve çıkışı aç. Dolaplarda saklanabilirsin.</p><div class="actions"><button class="primary" id="start">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · E etkileşim · F fener<br>Telefon: Sol joystick · Sağ alanla bakış · Ekran tuşları</p></div></div>
+<div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">60 dakikalık hayatta kalma görevi. 4 sigorta ve 4 hasta dosyası bul, jeneratörü çalıştır ve çıkışı aç. Dolaplarda saklanabilirsin.</p><p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em">ÖNCE CİHAZINI SEÇ</p><div class="choice-row"><button id="choosePC" type="button">PC · WASD</button><button id="chooseAndroid" type="button">ANDROID · JOYSTICK</button></div><div class="device-note" id="deviceNote">Kontrol tipini seçmeden oyun başlamaz.</div><div class="actions"><button class="primary" id="start" disabled>OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · E etkileşim · F fener<br>Telefon: Sol joystick · Sağ alanla bakış · Ekran tuşları</p></div></div>
 <div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="20" max="350" step="5" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".65">Düşük</option><option value="1" selected>Orta</option><option value="1.5">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
 <div id="hud"><div id="mission">GÖREV: 4 sigorta ve 4 hasta dosyası bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="run">KOŞ</button><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button></div><div id="fade"></div>
+<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button><button class="mb" id="run">KOŞ</button></div><div id="fade"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -28,7 +28,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const gltfLoader=new GLTFLoader();
-let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false;
+let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false,inputMode=null;
 let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch=false;
 let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh;
 let fusesFound=0,filesFound=0,generatorPowered=false,hidden=false,health=5,lastHitAt=0;
@@ -126,24 +126,33 @@ function build(){
  loadHospitalAssets();clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality))}
-function begin(){if(dead){location.reload();return;}if(!scene)build();monster.position.set(0,-5,-110);hidden=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function chooseMode(mode){
+ inputMode=mode;document.body.classList.toggle('android-mode',mode==='android');
+ $('choosePC').classList.toggle('selected',mode==='pc');$('chooseAndroid').classList.toggle('selected',mode==='android');
+ $('start').disabled=false;
+ $('deviceNote').textContent=mode==='pc'?'PC seçildi: WASD hareket, fare ile bakış, Shift koş.':'Android seçildi: sol joystick hareket, sağ alanda sürükleyerek bakış.';
+ $('hint').textContent=mode==='pc'?'WASD: hareket · Fare: bakış · Shift: koş · E: etkileşim · F: fener':'Joystick: hareket · Sağ alan: bakış · KOŞ: koş · ETKİLEŞ: işlem';
+}
+$('choosePC').onclick=()=>chooseMode('pc');
+$('chooseAndroid').onclick=()=>chooseMode('android');
+function begin(){if(dead){location.reload();return;}if(!inputMode){$('deviceNote').textContent='Önce PC veya Android seçmelisin.';return;}if(!scene)build();monster.position.set(0,-5,-110);hidden=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
 $('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=quality>=1}resize();$('settings').style.display='none'};
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','shift',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
+document.addEventListener('keydown',e=>{if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
 document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener('blur',()=>{keys={};runTouch=false;});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
+document.addEventListener('mousemove',e=>{if(inputMode==='pc'&&document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 function toggleFlash(){flashOn=!flashOn;if(flash)flash.visible=flashOn}
-$('light').onclick=toggleFlash;$('use').onclick=interact;$('run').ontouchstart=e=>{e.preventDefault();runTouch=true};$('run').ontouchend=()=>runTouch=false;
+$('light').onclick=()=>{if(inputMode==='android')toggleFlash()};$('use').onclick=()=>{if(inputMode==='android')interact()};$('run').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();runTouch=true;$('run').setPointerCapture(e.pointerId)}});$('run').addEventListener('pointerup',()=>runTouch=false);$('run').addEventListener('pointercancel',()=>runTouch=false);
 const stick=$('stick'),nub=$('nub');let stickId=null;
-stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});
-stick.addEventListener('pointermove',e=>{if(stickId===e.pointerId)joyMove(e)});
+stick.addEventListener('pointerdown',e=>{if(inputMode!=='android')return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(inputMode==='android'&&stickId===e.pointerId)joyMove(e)});
 stick.addEventListener('pointerup',()=>{stickId=null;joy.x=joy.y=0;nub.style.transform='translate(0,0)'});
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);joy.x=dx*k/max;joy.y=dy*k/max;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`}
-$('look').addEventListener('pointerdown',e=>{touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};$('look').setPointerCapture(e.pointerId)});
-$('look').addEventListener('pointermove',e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.005*sensitivity;pitch-=(e.clientY-touchLook.y)*.005*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch));touchLook.x=e.clientX;touchLook.y=e.clientY}});
+$('look').addEventListener('pointerdown',e=>{if(inputMode!=='android')return;touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};$('look').setPointerCapture(e.pointerId)});
+$('look').addEventListener('pointermove',e=>{if(inputMode==='android'&&touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.005*sensitivity;pitch-=(e.clientY-touchLook.y)*.005*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch));touchLook.x=e.clientX;touchLook.y=e.clientY}});
 $('look').addEventListener('pointerup',()=>touchLook=null);
 function makeNoise(amount){noiseLevel=Math.max(noiseLevel,amount);lastNoise=performance.now();if(monsterActive&&amount>2)monsterMode='investigate'}
 function interact(){
@@ -195,12 +204,14 @@ function animate(){
  if(started&&!dead){
   let elapsed=(performance.now()-gameStart)/1000;
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-  let f=hidden?0:(keys.w?1:0)-(keys.s?1:0)-joy.y,r=hidden?0:(keys.d?1:0)-(keys.a?1:0)+joy.x;
+  let f=hidden?0:(inputMode==='pc'?((keys.w?1:0)-(keys.s?1:0)):(-joy.y)),r=hidden?0:(inputMode==='pc'?((keys.d?1:0)-(keys.a?1:0)):joy.x);
   const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen;}
-  const wantsRun=(keys.shift||runTouch)&&inputLen>.08&&stamina>0&&!exhausted;
+  const wantsRun=((inputMode==='pc'&&keys.shift)||(inputMode==='android'&&runTouch))&&inputLen>.08&&stamina>0&&!exhausted;
   if(wantsRun){stamina=Math.max(0,stamina-30*dt);if(stamina===0)exhausted=true;}else{stamina=Math.min(100,stamina+19*dt);if(stamina>22)exhausted=false;}
   let speed=(wantsRun?5.4:3.0)*dt;
-  let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed;
+  const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+  let dx=(forward.x*f+right.x*r)*speed,dz=(forward.z*f+right.z*r)*speed;
   let nx=player.x+dx,nz=player.z+dz;
   let canMove=true;
   const crossedWall=(Math.abs(player.x)<=7&&Math.abs(nx)>7)||(Math.abs(player.x)>7&&Math.abs(nx)<=7);
