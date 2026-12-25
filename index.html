@@ -26,9 +26,12 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const gltfLoader=new GLTFLoader();
+const ktx2Loader=new KTX2Loader();
+ktx2Loader.setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/");
 const textureLoader=new THREE.TextureLoader();
 textureLoader.setCrossOrigin('anonymous');
 function photoTexture(url,repeatX=1,repeatY=1,color=true){
@@ -166,7 +169,7 @@ function playTone(freq,duration,vol=.025,type='sine'){
 function build(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.FogExp2(0x090d12,.032);
  camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ktx2Loader.detectSupport(renderer);gltfLoader.setKTX2Loader(ktx2Loader);renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0x9aa8b5,0x11151a,.42));
  // CC0 fotoğraf tabanlı Poly Haven PBR diffuse dokuları
  const wallTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_diff_2k.jpg',2,2);
