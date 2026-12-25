@@ -102,7 +102,6 @@ document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 function toggleFlash(){flashOn=!flashOn;if(flash)flash.visible=flashOn}
 $('light').onclick=toggleFlash;$('use').onclick=interact;$('run').ontouchstart=e=>{e.preventDefault();runTouch=true};$('run').ontouchend=()=>runTouch=false;
-let runTouch=false;
 const stick=$('stick'),nub=$('nub');let stickId=null;
 stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});
 stick.addEventListener('pointermove',e=>{if(stickId===e.pointerId)joyMove(e)});
