@@ -54,7 +54,8 @@ const handRaycaster=new THREE.Raycaster();
 let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
 const flickerLights=[];
 let monsterSpawnAt=35,monsterSpawnKind='floor',monsterAnimTime=0;
-const interactables=[],colliders=[];
+const interactables=[],colliders=[],relaySwitches=[];
+let relaysActivated=0;
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
 function proceduralTexture(base,seed=1){
@@ -116,7 +117,9 @@ function fireHand(side){
  launcher.target=hit?hit.point.clone():origin.clone().addScaledVector(direction,5);
  if(launcher.start.distanceTo(launcher.target)>5)launcher.target=launcher.start.clone().addScaledVector(direction,5);
  launcher.hitItem=hit?getGrabbableItem(hit.object):null;
+  launcher.hitObject=hit?hit.object:null;
  launcher.hitKey=!!(hit&&hit.object.userData.grabbableKey);
+  launcher.hitSwitch=!!(hit&&hit.object.userData.grabbableSwitch);
  launcher.elapsed=0;launcher.active=true;launcher.cable.visible=true;
 }
 function updateLauncher(launcher,dt){
@@ -141,15 +144,17 @@ function updateLauncher(launcher,dt){
   launcher.didHit=true;
   if(launcher.hitItem)collectCampaignItem(launcher.hitItem);
   if(launcher.hitKey&&!hasKey){hasKey=true;scene.remove(keyMesh);$('hint').textContent='Güvenlik anahtar kartını elinle çektin.';}
+   if(launcher.hitSwitch){const relay=relaySwitches.find(s=>s.lever===launcher.hitObject);if(relay&&!relay.active){relay.active=true;relay.lever.rotation.x=-.72;relay.lever.material.color.setHex(0x54dca1);relay.lever.material.emissive.setHex(0x176b45);relay.lamp.material.color.setHex(0x55f0aa);relay.lamp.material.emissive.setHex(0x1a9b65);relaysActivated++;updateMission();playTone(760,.24,.045);$('hint').textContent='ACİL DURUM ŞALTERİ AKTİF — '+relaysActivated+'/3';}}
   if(!launcher.hitItem&&!launcher.hitKey)playTone(115,.12,.015,'triangle');
  }
- if(launcher.elapsed>=total){launcher.active=false;launcher.didHit=false;launcher.hitItem=null;launcher.hitKey=false;launcher.cable.visible=false;}
+ if(launcher.elapsed>=total){launcher.active=false;launcher.didHit=false;launcher.hitItem=null;launcher.hitKey=false;launcher.hitSwitch=false;launcher.hitObject=null;launcher.cable.visible=false;}
 }
 function updateHands(dt){updateLauncher(handLaunchers.right,dt);updateLauncher(handLaunchers.left,dt);}
 function updateMission(){
  if(fusesFound<4)$('mission').textContent='JENERATÖR SİGORTALARI: '+fusesFound+'/4';
  else if(filesFound<4)$('mission').textContent='HASTA DOSYALARI: '+filesFound+'/4';
- else if(!generatorPowered)$('mission').textContent='TÜM PARÇALAR BULUNDU — JENERATÖRÜ ÇALIŞTIR';
+ else if(relaysActivated<3)$('mission').textContent='ACİL DURUM ŞALTERLERİ: '+relaysActivated+'/3 — ELİNLE ÇEK';
+ else if(!generatorPowered)$('mission').textContent='TÜM SİSTEMLER HAZIR — JENERATÖRÜ ÇALIŞTIR';
  else $('mission').textContent='TAHLİYE SİNYALİ BEKLENİYOR — HAYATTA KAL';
 }
 function loadClonedModel(url,placements,tint=.58,fallback=null){
@@ -223,9 +228,17 @@ function build(){
  addBox(-9.4,.85,-18,2.2,.18,1.0,mat(0x39312a));addBox(-9.4,1.12,-18,.08,.4,.08,mat(0x242628));addBox(-8.5,1.12,-18,.08,.4,.08,mat(0x242628));
  keyMesh=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,24),new THREE.MeshStandardMaterial({color:0xe4b64d,metalness:.8,roughness:.25}));keyMesh.rotation.x=Math.PI/2;keyMesh.position.set(-9.3,1.08,-18);keyMesh.userData.grabbableKey=true;scene.add(keyMesh);
  addBox(-9.8,1.0,-18.15,.55,.025,.38,mat(0xd1cbb6),false);
- fusesFound=0;filesFound=0;generatorPowered=false;collectibles.length=0;
+ fusesFound=0;filesFound=0;generatorPowered=false;relaysActivated=0;relaySwitches.length=0;collectibles.length=0;
  [[-10.2,-12],[10.2,-36],[-10.2,-60],[10.2,-84]].forEach((p,i)=>addCampaignItem('fuse',p[0],p[1],i));
  [[10.2,-24],[-10.2,-48],[10.2,-72],[-10.2,-96]].forEach((p,i)=>addCampaignItem('file',p[0],p[1],i));
+  // Three physical emergency levers; aim at each handle and fire a hand.
+  for(const [i,z] of [-30,-66,-102].entries()){
+   const panel=new THREE.Group();panel.position.set(i===1?1.35:-1.35,0,z);scene.add(panel);
+   const housing=new THREE.Mesh(new THREE.BoxGeometry(.62,.9,.22),mat(0x303b40));housing.position.y=1.05;panel.add(housing);
+   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),new THREE.MeshStandardMaterial({color:0x9b3038,emissive:0x4b1018,emissiveIntensity:.8}));lamp.position.set(0,1.34,.13);panel.add(lamp);
+   const lever=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.14),new THREE.MeshStandardMaterial({color:0xb64a4a,metalness:.55,roughness:.35,emissive:0x26090b}));lever.position.set(0,1.02,.25);lever.rotation.x=.48;lever.userData.grabbableSwitch=true;panel.add(lever);
+   relaySwitches.push({panel,lever,lamp,active:false});
+  }
  generatorMesh=addBox(0,1.0,-114,1.2,1.8,.7,mat(0x202c2b));addBox(0,1.65,-113.62,.65,.34,.04,new THREE.MeshStandardMaterial({color:0x3cbd91,emissive:0x14553e,emissiveIntensity:.6}));
  updateMission();
  // exit door at far end
@@ -327,8 +340,8 @@ function interact(){
  if(item){item.collected=true;scene.remove(item.mesh);if(item.kind==='fuse')fusesFound++;else filesFound++;updateMission();playTone(item.kind==='fuse'?620:480,.2,.04);return;}
  if(!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1){hasKey=true;scene.remove(keyMesh);$('hint').textContent='Güvenlik anahtar kartını aldın.';playTone(740,.15,.04);return;}
  if(Math.hypot(player.x,player.z+114)<2.8){
-  if(fusesFound>=4&&filesFound>=4){generatorPowered=true;updateMission();$('hint').textContent='JENERATÖR ÇALIŞTI. Şimdi 60 dakika hayatta kal.';playTone(90,1,.06,'sawtooth');}
-  else $('hint').textContent='Jeneratörü açmak için 4 sigorta ve 4 hasta dosyası gerekiyor.';
+  if(fusesFound>=4&&filesFound>=4&&relaysActivated>=3){generatorPowered=true;updateMission();$('hint').textContent='JENERATÖR ÇALIŞTI. TAHLİYE KAPISINA GİT!';playTone(90,1,.06,'sawtooth');}
+   else $('hint').textContent='Jeneratör için 4 sigorta, 4 dosya ve 3 acil durum şalteri gerekiyor.';
   return;
  }
  if(Math.hypot(player.x,player.z+128)<2.8){
