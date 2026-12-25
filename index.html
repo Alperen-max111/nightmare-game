@@ -19,7 +19,7 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 </head>
 <body>
 <div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">60 dakikalık hayatta kalma görevi. 4 sigorta ve 4 hasta dosyası bul, jeneratörü çalıştır ve çıkışı aç. Dolaplarda saklanabilirsin.</p><p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em">ÖNCE CİHAZINI SEÇ</p><div class="choice-row"><button id="choosePC" type="button">PC · WASD</button><button id="chooseAndroid" type="button">ANDROID · JOYSTICK</button></div><div class="device-note" id="deviceNote">Kontrol tipini seçmeden oyun başlamaz.</div><div class="actions"><button class="primary" id="start" type="button">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · Ctrl eğil · Sağ tık: sağ el · Sol tık: sol el<br>Android: Joystick · Ekran tuşları · Sağ el tuşu</p></div></div>
-<div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="20" max="350" step="5" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".65">Düşük</option><option value="1" selected>Orta</option><option value="1.5">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
+<div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="20" max="350" step="5" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".55">Düşük</option><option value=".8" selected>Orta</option><option value="1">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
 <div id="atmosphere"></div><div id="grain"></div><div id="hud"><div id="mission">GÖREV: 4 sigorta ve 4 hasta dosyası bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button><button class="mb" id="run">KOŞ</button><button class="mb" id="crouch">EĞİL</button><button class="mb" id="handRight">SAĞ EL</button><button class="mb" id="handLeft">SOL EL</button></div><div id="fade"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -40,7 +40,7 @@ function photoTexture(url,repeatX=1,repeatY=1,color=true){
  const t=textureLoader.load(url,undefined,undefined,e=>console.warn('Fotoğraf dokusu yüklenemedi:',url,e));
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);
  if(color)t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=4;
+ t.anisotropy=2;
  return t;
 }
 let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false,inputMode='pc';
@@ -51,7 +51,9 @@ const collectibles=[],hideSpots=[],GAME_LENGTH=3600;
 const handLaunchers={right:null,left:null};
 let leftHandUnlocked=false;
 const handRaycaster=new THREE.Raycaster();
-let sensitivity=1,quality=1,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
+let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
+const flickerLights=[];
+let monsterSpawnAt=35,monsterSpawnKind='floor',monsterAnimTime=0;
 const interactables=[],colliders=[];
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
@@ -153,7 +155,7 @@ function updateMission(){
 function loadClonedModel(url,placements,tint=.58,fallback=null){
  gltfLoader.load(url,gltf=>{
   const template=gltf.scene;
-  template.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color)m.color.multiplyScalar(Math.min(1,Math.max(.88,tint)));m.roughness=Math.min(.82,Math.max(m.roughness||0,.48));m.needsUpdate=true;});}}});
+  template.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color)m.color.multiplyScalar(Math.min(1,Math.max(.88,tint)));m.roughness=Math.min(.9,Math.max(m.roughness||0,.48));if(m.map)m.map.anisotropy=2;m.needsUpdate=true;});}}});
   for(const p of placements){const model=template.clone(true);model.position.set(p.x,p.y||0,p.z);model.rotation.y=p.rot||0;model.scale.setScalar(p.scale||1);scene.add(model);}
  },undefined,error=>{console.warn('Hastane modeli yüklenemedi:',url,error);if(fallback)fallback();});
 }
@@ -188,9 +190,9 @@ function playFootstep(running=false,crouched=false){
 function build(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.FogExp2(0x10151a,.023);
  camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ktx2Loader.detectSupport(renderer);gltfLoader.setKTX2Loader(ktx2Loader);renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});ktx2Loader.detectSupport(renderer);gltfLoader.setKTX2Loader(ktx2Loader);renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;document.body.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xb8c8d8,0x25201d,.72));
- const keyLight=new THREE.DirectionalLight(0xc8d8e8,1.15);keyLight.position.set(-3,8,5);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.camera.left=-18;keyLight.shadow.camera.right=18;keyLight.shadow.camera.top=18;keyLight.shadow.camera.bottom=-18;keyLight.shadow.bias=-.00025;scene.add(keyLight);
+ const keyLight=new THREE.DirectionalLight(0xc8d8e8,.72);keyLight.position.set(-3,8,5);keyLight.castShadow=false;scene.add(keyLight);
  // CC0 fotoğraf tabanlı Poly Haven PBR diffuse dokuları
  const wallTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_diff_2k.jpg',2,2);
  const roomTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_plaster/damaged_plaster_diff_2k.jpg',2,2);
@@ -206,7 +208,7 @@ function build(){
  for(let z=8;z>-128;z-=3){addBox(-6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false);addBox(6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false)}
  for(let x of [-2.8,2.8]){let pipe=addBox(x,3.05,-58,.09,.09,136,mat(0x555d61));pipe.rotation.z=.02}
  // pools of cold light and flickering fixtures
- for(let z=5;z>-126;z-=9){addBox(0,3.22,z,1.8,.06,.35,new THREE.MeshStandardMaterial({color:0xc8d6df,emissive:0x8ba9bf,emissiveIntensity:.65,roughness:.35}));let l=new THREE.PointLight(0xa9c9e2,1.55,15);l.position.set(0,2.9,z);l.userData.flicker=true;scene.add(l)}
+ for(let z=5;z>-126;z-=9){addBox(0,3.22,z,1.8,.06,.35,new THREE.MeshStandardMaterial({color:0xc8d6df,emissive:0x8ba9bf,emissiveIntensity:.65,roughness:.35}));let l=new THREE.PointLight(0xa9c9e2,1.55,15);l.position.set(0,2.9,z);l.userData.flicker=true;flickerLights.push(l);scene.add(l)}
  // rooms with doors, patient beds and medical props
  for(let z=0;z>-120;z-=12){
   for(let side of [-1,1]){
@@ -293,11 +295,11 @@ function chooseMode(mode){
 $('choosePC').onclick=()=>chooseMode('pc');
 $('chooseAndroid').onclick=()=>chooseMode('android');
  chooseMode('pc');
-function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(dead){location.reload();return;}if(!inputMode)inputMode='pc';if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);monsterSpawnAt=35;monsterActive=false;hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
-$('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=quality>=1}resize();$('settings').style.display='none'};
+$('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=false}resize();$('settings').style.display='none'};
 document.addEventListener('contextmenu',e=>{if(started&&inputMode==='pc')e.preventDefault();});
 document.addEventListener('mousedown',e=>{if(!started||inputMode!=='pc')return;if(e.button===2)fireHand('right');else if(e.button===0)fireHand('left');});
 document.addEventListener('keydown',e=>{if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' ','control'].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
@@ -339,10 +341,23 @@ function interact(){
  }
  $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
 }
+function spawnMonster(){
+  monsterActive=true;monsterSeen=false;monsterMode='stalk';monsterAnimTime=0;
+  const candidates=[];for(let z=-8;z>-119;z-=12)candidates.push({x:-4.8,z},{x:4.8,z},{x:0,z:z-4});
+  const safe=candidates.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)>13);const pool=safe.length?safe:candidates;const p=pool[Math.floor(Math.random()*pool.length)];
+  monsterSpawnKind=Math.random()<.34?'ceiling':'floor';monster.position.set(p.x,monsterSpawnKind==='ceiling'?3.05:0,p.z);
+  monster.rotation.set(0,Math.atan2(player.x-p.x,player.z-p.z),0);monster.userData.spawnTime=performance.now();monsterGlow.position.set(p.x,2,p.z);monsterGlow.intensity=monsterSpawnKind==='ceiling'?12:8;
+  $('fade').style.transition='opacity .18s';$('fade').style.opacity='.24';setTimeout(()=>{$('fade').style.opacity='0'},220);
+  playTone(monsterSpawnKind==='ceiling'?58:42,1.4,.045,'sawtooth');$('hint').textContent=monsterSpawnKind==='ceiling'?'TAVANDAN BİR SES GELDİ...':'ARKANDA BİR ŞEY VAR...';
+}
 function monsterUpdate(dt,elapsed){
  // Canavar 35. saniyede koridorun sonunda görünür; eğilince oyuncuyu fark edemez.
- if(!monsterActive&&elapsed>=35){monsterActive=true;monster.position.set(0,0,-28);monsterMode='stalk';playTone(42,2,.035,'sawtooth');$('hint').textContent='Koridorun sonunda bir şey belirdi...';}
+ if(!monsterActive&&elapsed>=monsterSpawnAt){spawnMonster();}
  if(!monsterActive)return;
+ monsterAnimTime+=dt;const sinceSpawn=(performance.now()-(monster.userData.spawnTime||0))/1000;
+ if(monsterSpawnKind==='ceiling'&&sinceSpawn<1.15){const t=THREE.MathUtils.smoothstep(sinceSpawn/1.15,0,1);monster.position.y=3.05*(1-t);}else monster.position.y=0;
+ monster.rotation.z=Math.sin(monsterAnimTime*2.1)*.035;monster.rotation.x=Math.sin(monsterAnimTime*1.35)*.018;
+ monsterGlow.position.set(monster.position.x,2,monster.position.z);monsterGlow.intensity=6+Math.sin(monsterAnimTime*5)*2;
  if(hidden||crouching){monsterMode='stalk';return;}
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,d=Math.hypot(dx,dz);
  if(d<16&&!monsterSeen){monsterSeen=true;$('hint').textContent='Koridorun sonunda bir siluet var...';playTone(48,1.8,.04,'triangle')}
@@ -355,7 +370,7 @@ function monsterUpdate(dt,elapsed){
  monster.rotation.y=Math.atan2(dx,dz);
  if(d<1.35&&performance.now()-lastHitAt>9000){
   lastHitAt=performance.now();health--;
-  if(health>0){player.x=0;player.z=7;monster.position.set(0,0,-110);monsterMode='stalk';monsterSeen=false;$('hint').textContent='Canavar seni yakaladı! Bir şansın daha var: '+health+'/5';}
+  if(health>0){player.x=0;player.z=7;monsterActive=false;monsterSpawnAt=elapsed+18+Math.random()*14;monsterMode='sleep';monsterSeen=false;$('hint').textContent='Bir süreliğine uzaklaştı... ama geri dönecek.';}
   else{started=false;dead=true;$('fade').style.opacity='1';playTone(35,1,.08,'sawtooth');setTimeout(()=>{$('fade').style.opacity='0';$('screen').style.display='grid';$('screen').querySelector('p').textContent='Hastanede hayatta kalamadın. Yeniden denemek için oyuna başla.'},900);}
  }
 }
@@ -394,7 +409,7 @@ function animate(){
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
   updateHands(dt);
-  scene.traverse(o=>{if(o.isPointLight&&o.userData.flicker)o.intensity=Math.random()<.025?.12:1.05+Math.random()*.75});
+  for(let i=0;i<flickerLights.length;i++){const l=flickerLights[i];if(Math.random()<.012)l.intensity=.12;else l.intensity=1.15+Math.random()*.42;}
   let nearKey=!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1;
   const nearItem=collectibles.find(o=>!o.collected&&Math.hypot(player.x-o.x,player.z-o.z)<2.1);
   const nearHide=hideSpots.some(p=>Math.hypot(player.x-p.x,player.z-p.z)<1.7);
