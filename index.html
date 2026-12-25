@@ -6,7 +6,7 @@
 <title>NIGHTMARE — Abandoned Hospital</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050608;color:#e7e9eb;font-family:Arial,Helvetica,sans-serif}canvas{display:block}
-#screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at center,#20262c 0%,#090c10 52%,#020304 100%);padding:18px}
+#screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(90deg,rgba(2,4,7,.72),rgba(2,4,7,.28),rgba(2,4,7,.72));padding:18px}
 .panel{width:min(560px,94vw);padding:28px;background:linear-gradient(145deg,#111820f2,#06090df5);border:1px solid #66717b66;box-shadow:0 20px 90px #000;border-radius:12px}
 h1{font-size:clamp(38px,9vw,66px);letter-spacing:.24em;margin:0;color:#e6e8e9;text-shadow:0 0 28px #b6c3d044}h2{letter-spacing:.18em;margin-top:0}p{line-height:1.55;color:#bac2c9}.sub{font-size:11px;letter-spacing:.2em;color:#9ca8b1;margin:8px 0 24px}
 button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-radius:5px;padding:12px 16px;font-weight:700;letter-spacing:.08em}button.primary{background:#641f28;border-color:#a94b54}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -49,36 +49,36 @@ function build(){
  scene.add(new THREE.HemisphereLight(0x9aa8b5,0x11151a,.42));
  const wallTex=proceduralTexture('#555653',4),floorTex=proceduralTexture('#34383b',8);
  const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:1}),floorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:.94});
- addBox(0,-.22,-14,10,.4,48,floorMat);addBox(0,3.45,-14,10,.35,48,mat(0x252b30));
- addBox(-5,1.6,-14,.35,3.5,48,wallMat);addBox(5,1.6,-14,.35,3.5,48,wallMat);
+ addBox(0,-.22,-58,14,.4,140,floorMat);addBox(0,3.45,-58,14,.35,140,mat(0x252b30));
+ addBox(-7,1.6,-58,.35,3.5,140,wallMat);addBox(7,1.6,-58,.35,3.5,140,wallMat);
  // wall panels, trim and ceiling pipes
- for(let z=8;z>-37;z-=3){addBox(-4.78,1.55,z,.08,2.9,.06,mat(0x777a77),false);addBox(4.78,1.55,z,.08,2.9,.06,mat(0x777a77),false)}
- for(let x of [-1.8,1.8]){let pipe=addBox(x,3.05,-14,.09,.09,46,mat(0x555d61));pipe.rotation.z=.02}
+ for(let z=8;z>-128;z-=3){addBox(-6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false);addBox(6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false)}
+ for(let x of [-2.8,2.8]){let pipe=addBox(x,3.05,-58,.09,.09,136,mat(0x555d61));pipe.rotation.z=.02}
  // pools of cold light and flickering fixtures
- for(let z=5;z>-34;z-=7){addBox(0,3.22,z,1.8,.06,.35,mat(0x89949a));let l=new THREE.PointLight(0x9bb6c9,1.05,12);l.position.set(0,2.9,z);l.userData.flicker=true;scene.add(l)}
+ for(let z=5;z>-126;z-=9){addBox(0,3.22,z,1.8,.06,.35,mat(0x89949a));let l=new THREE.PointLight(0x9bb6c9,1.05,12);l.position.set(0,2.9,z);l.userData.flicker=true;scene.add(l)}
  // rooms with doors, patient beds and medical props
- for(let z of [1,-7,-15,-23,-31]){
+ for(let z=0;z>-120;z-=12){
   for(let side of [-1,1]){
-   let x=side*3.65;
-   addBox(x,1.35,z,1.85,2.7,.16,mat(0x343a3d));
-   addBox(x,2.65,z,.9,.08,.08,mat(0x777d7f),false);
-   let bedX=side*2.7,bz=z-2.2;
+   let x=side*9.4;
+   addBox(side*9.8,1.55,z+5,5,3.1,.18,wallMat);addBox(side*9.8,1.55,z-5,5,3.1,.18,wallMat);addBox(side*12,1.55,z,.18,3.1,10,wallMat);addBox(side*9.4,2.95,z,4.8,.12,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
+   addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
+   let bedX=side*9.5,bz=z-1.8;
    addBox(bedX,.48,bz,1.55,.18,2.45,mat(0x777b7c));
    addBox(bedX,.65,bz-0.1,1.48,.16,2.3,mat(0xb2b4af));
    addBox(bedX,.88,bz-1.05,1.45,.42,.22,mat(0xd0d0c8));
    for(let bx of [-.65,.65])for(let zz of [-.95,.95]){let leg=addBox(bedX+bx,.22,bz+zz,.07,.45,.07,mat(0x555d62));}
-   addBox(side*4.15,.8,z-1,.45,1.6,.55,mat(0x252a2e));
-   let monitor=addBox(side*4.12,1.9,z-1,.5,.38,.1,mat(0x10191d));addBox(side*4.12,1.9,z-1.055,.36,.22,.012,mat(0x25454b),false);
+   addBox(side*10.8,.8,z-1,.45,1.6,.55,mat(0x252a2e));
+   let monitor=addBox(side*10.8,1.9,z-1,.5,.38,.1,mat(0x10191d));addBox(side*10.8,1.9,z-1.055,.36,.22,.012,mat(0x25454b),false);
   }
  }
  // security desk, key, papers
- addBox(-2.4,.85,-5,2.2,.18,1.0,mat(0x39312a));addBox(-2.4,1.12,-5,.08,.4,.08,mat(0x242628));addBox(-2.4,1.12,-4.1,.08,.4,.08,mat(0x242628));
- keyMesh=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,24),new THREE.MeshStandardMaterial({color:0xe4b64d,metalness:.8,roughness:.25}));keyMesh.rotation.x=Math.PI/2;keyMesh.position.set(-2.3,1.08,-5);scene.add(keyMesh);
- addBox(-2.8,1.0,-5.15,.55,.025,.38,mat(0xd1cbb6),false);
+ addBox(-9.4,.85,-18,2.2,.18,1.0,mat(0x39312a));addBox(-9.4,1.12,-18,.08,.4,.08,mat(0x242628));addBox(-8.5,1.12,-18,.08,.4,.08,mat(0x242628));
+ keyMesh=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,24),new THREE.MeshStandardMaterial({color:0xe4b64d,metalness:.8,roughness:.25}));keyMesh.rotation.x=Math.PI/2;keyMesh.position.set(-9.3,1.08,-18);scene.add(keyMesh);
+ addBox(-9.8,1.0,-18.15,.55,.025,.38,mat(0xd1cbb6),false);
  // exit door at far end
- exitMesh=addBox(0,1.35,-38,2.7,2.7,.22,mat(0x302326));addBox(0,2.65,-37.87,1.1,.08,.04,mat(0x8a3337),false);
+ exitMesh=addBox(0,1.35,-128,2.7,2.7,.22,mat(0x302326));addBox(0,2.65,-127.87,1.1,.08,.04,mat(0x8a3337),false);
  // hide lockers and curtains
- for(let z of [-3,-11,-19,-27]){addBox(-4.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(-4.1,1.25,z-.42,.62,2.35,.04,mat(0x485258))}
+ for(let z of [-8,-26,-44,-62,-80,-98,-116]){addBox(-6.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(-6.1,1.25,z-.42,.62,2.35,.04,mat(0x485258))}
  // monster model kept hidden far away until later
  monster=new THREE.Group();
  const dark=mat(0x080a0c),cloth=mat(0x111619),eyes=new THREE.MeshBasicMaterial({color:0x9d2529});
@@ -86,13 +86,13 @@ function build(){
  let head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),dark);head.position.set(0,2.18,-.04);monster.add(head);
  for(let x of [-.13,.13]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyes);eye.position.set(x,2.2,-.34);monster.add(eye)}
  for(let x of [-.3,.3]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.85,4,8),dark);arm.position.set(x,1.25,-.02);arm.rotation.z=x<0?-.18:.18;monster.add(arm)}
- monster.position.set(0,-5,-30);scene.add(monster);
+ monster.position.set(0,0,-8);scene.add(monster);
  // flashlight
  flash=new THREE.SpotLight(0xd9e9ff,5.4,24,Math.PI/8,.48,1.3);flash.position.set(0,0,0);flash.target.position.set(0,0,-1);camera.add(flash);camera.add(flash.target);scene.add(camera);
  clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality))}
-function begin(){if(!scene)build();$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(!scene)build();monster.position.set(0,-5,-110);$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
@@ -114,13 +114,13 @@ $('look').addEventListener('pointerup',()=>touchLook=null);
 function makeNoise(amount){noiseLevel=Math.max(noiseLevel,amount);lastNoise=performance.now();if(monsterActive&&amount>2)monsterMode='investigate'}
 function interact(){
  if(!started)return;
- if(!hasKey&&Math.hypot(player.x+2.3,player.z+5)<2.1){hasKey=true;scene.remove(keyMesh);$('mission').textContent='ANAHTAR BULUNDU. Uzak uçtaki çıkış kapısına git.';playTone(740,.15,.04)}
- else if(Math.hypot(player.x,player.z+38)<2.6){if(hasKey){$('mission').textContent='BÖLÜM 1 TAMAMLANDI';$('hint').textContent='Hastaneden çıktın... ama bu sadece başlangıç.';started=false;document.exitPointerLock?.();setTimeout(()=>$('screen').style.display='grid',1800)}else $('hint').textContent='Kapı kilitli. Güvenlik masasındaki anahtarı bul.'}
+ if(!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1){hasKey=true;scene.remove(keyMesh);$('mission').textContent='ANAHTAR BULUNDU. Uzak uçtaki çıkış kapısına git.';playTone(740,.15,.04)}
+ else if(Math.hypot(player.x,player.z+128)<2.6){if(hasKey){$('mission').textContent='BÖLÜM 1 TAMAMLANDI';$('hint').textContent='Hastaneden çıktın... ama bu sadece başlangıç.';started=false;document.exitPointerLock?.();setTimeout(()=>$('screen').style.display='grid',1800)}else $('hint').textContent='Kapı kilitli. Güvenlik masasındaki anahtarı bul.'}
  else $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
 }
 function monsterUpdate(dt,elapsed){
  // 60 saniye boyunca yaratık sahnede görünmez ve takip etmez.
- if(elapsed<120)return;
+ if(elapsed<180)return;
  if(!monsterActive){monsterActive=true;monster.position.set(0,0,-29);monsterMode='stalk';playTone(42,2,.035,'sawtooth')}
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,d=Math.hypot(dx,dz);
  if(d<16&&!monsterSeen){monsterSeen=true;$('hint').textContent='Koridorun sonunda bir siluet var...';playTone(48,1.8,.04,'triangle')}
@@ -145,19 +145,20 @@ function animate(){
   let speed=(wantsRun?5.4:3.0)*dt;
   let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed;
   let nx=player.x+dx,nz=player.z+dz;
-  if(Math.abs(nx)<4.45&&nz<9&&nz>-36.7){player.x=nx;player.z=nz}
+  if(Math.abs(nx)<11.2&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
   camera.position.set(player.x,1.68,player.z);
   if(Math.abs(dx)+Math.abs(dz)>.015)makeNoise(wantsRun?4:1);
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
   scene.traverse(o=>{if(o.isPointLight&&o.userData.flicker)o.intensity=.55+Math.random()*.55});
   let nearKey=!hasKey&&Math.hypot(player.x+2.3,player.z+5)<2.1;
-  $('hint').textContent=nearKey?'E: Anahtarı al':elapsed<120?'Sessiz ol. Hastane çok sessiz...':'Etrafı kontrol et. Bir şey hareket etti.';
+  $('hint').textContent=nearKey?'E: Anahtarı al':elapsed<180?'Sessiz ol. Hastane çok sessiz...':'Bir yerlerden metalik bir ses geldi...':'Etrafı kontrol et. Bir şey hareket etti.';
   $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>GEÇEN SÜRE: '+Math.floor(elapsed)+' SN';
   noiseLevel=Math.max(0,noiseLevel-dt*.5);
  }
- renderer.render(scene,camera);
+ if(!started&&monster&&monster.position.y>-1){monster.rotation.y=Math.sin(performance.now()*.00045)*.18;monster.position.y=Math.sin(performance.now()*.0012)*.035;}renderer.render(scene,camera);
 }
+build();
 })();
 </script>
 </body></html>
