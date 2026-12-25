@@ -93,7 +93,7 @@ function getGrabbableItem(object){
  let o=object;while(o&&o!==scene){if(o.userData&&o.userData.collectible)return o.userData.collectible;o=o.parent;}return null;
 }
 function fireHand(side){
- if(!started||inputMode!=='pc')return;
+ if(!started)return;
  const launcher=handLaunchers[side];
  if(!launcher||!launcher.available){$('hint').textContent='Sol el sonraki bölümde bulunacak.';return;}
  if(launcher.active)return;
