@@ -52,7 +52,7 @@ const bottles=[],thrownBottles=[];let bottlesHeld=0;
 const handLaunchers={right:null,left:null};
 let leftHandUnlocked=false;
 const handRaycaster=new THREE.Raycaster();
-let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
+let sensitivity=1,quality=.58,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
  let micStream=null,micContext=null,micAnalyser=null,micData=null,micLevel=0,micEnabled=false,lastHeardX=0,lastHeardZ=7;
 const flickerLights=[];
 let monsterSpawnAt=95,monsterSpawnKind='floor',monsterAnimTime=0,monsterNextTeleport=0,monsterLegs=[],monsterStepClock=0;
@@ -62,10 +62,10 @@ let relaysActivated=0;
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
 function proceduralTexture(base,seed=1){
- const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
+ const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);
  let s=seed;const rand=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
- for(let i=0;i<15000;i++){let v=Math.floor(rand()*65);g.fillStyle='rgba('+v+','+v+','+v+','+(rand()*.18)+')';g.fillRect(rand()*512,rand()*512,1+rand()*4,1+rand()*4)}
- for(let i=0;i<35;i++){g.strokeStyle='rgba(8,10,12,'+(rand()*.2)+')';g.lineWidth=1+rand()*5;g.beginPath();let x=rand()*512,y=rand()*512;g.moveTo(x,y);g.lineTo(x+(rand()-.5)*100,y+rand()*140);g.stroke()}
+ for(let i=0;i<3600;i++){let v=Math.floor(rand()*65);g.fillStyle='rgba('+v+','+v+','+v+','+(rand()*.18)+')';g.fillRect(rand()*256,rand()*256,1+rand()*3,1+rand()*3)}
+ for(let i=0;i<18;i++){g.strokeStyle='rgba(8,10,12,'+(rand()*.2)+')';g.lineWidth=1+rand()*3;g.beginPath();let x=rand()*256,y=rand()*256;g.moveTo(x,y);g.lineTo(x+(rand()-.5)*55,y+rand()*70);g.stroke()}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
 }
 function addCampaignItem(kind,x,z,index){
@@ -294,9 +294,26 @@ function build(){
  const head=new THREE.Mesh(new THREE.SphereGeometry(.265,24,18),skinMat);head.position.set(0,2.32,-.035);head.scale.set(.92,1.12,.9);monster.add(head);
  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.275,20,14),hairMat);hairCap.position.set(0,2.51,.015);hairCap.scale.set(1.08,.68,1.02);monster.add(hairCap);
  for(const side of [-1,1]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.22,4,7),hairMat);lock.position.set(side*.235,2.35,.005);lock.rotation.z=side*.12;monster.add(lock);}
- const browMat=new THREE.MeshStandardMaterial({color:0x302722,roughness:1});for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshStandardMaterial({color:0x171719,roughness:.3}));eye.position.set(side*.095,2.34,-.265);monster.add(eye);const brow=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.035),browMat);brow.position.set(side*.095,2.405,-.265);brow.rotation.z=side*-.08;monster.add(brow);}
- const nose=new THREE.Mesh(new THREE.ConeGeometry(.055,.16,8),skinMat);nose.rotation.x=-Math.PI/2;nose.position.set(0,2.28,-.29);monster.add(nose);
+ const browMat=new THREE.MeshStandardMaterial({color:0x302722,roughness:1});
+ const eyeWhite=new THREE.MeshStandardMaterial({color:0xb9b1a2,roughness:.55}),pupilMat=new THREE.MeshStandardMaterial({color:0x090b0d,roughness:.22});
+ for(const side of [-1,1]){
+  const socket=new THREE.Mesh(new THREE.SphereGeometry(.067,12,9),new THREE.MeshStandardMaterial({color:0x4a3933,roughness:1}));socket.position.set(side*.105,2.345,-.245);socket.scale.set(1,.68,.48);monster.add(socket);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.034,12,10),eyeWhite);eye.position.set(side*.105,2.345,-.276);eye.scale.set(1,.7,.5);monster.add(eye);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),pupilMat);pupil.position.set(side*.105,2.344,-.293);monster.add(pupil);
+  const brow=new THREE.Mesh(new THREE.BoxGeometry(.14,.045,.055),browMat);brow.position.set(side*.105,2.415,-.25);brow.rotation.z=side*-.13;monster.add(brow);
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.075,12,9),skinMat);ear.position.set(side*.252,2.29,-.005);ear.scale.set(.42,.8,.55);monster.add(ear);
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.095,12,9),skinMat);cheek.position.set(side*.145,2.235,-.205);cheek.scale.set(1,.55,.55);monster.add(cheek);
+ }
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.062,.17,9),skinMat);nose.rotation.x=-Math.PI/2;nose.position.set(0,2.285,-.29);monster.add(nose);
+ const nostrils=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshStandardMaterial({color:0x49352e,roughness:1}));
+ for(const side of [-1,1]){const n=nostrils.clone();n.position.set(side*.035,2.245,-.32);monster.add(n);}
  const beard=new THREE.Mesh(new THREE.SphereGeometry(.19,14,10),hairMat);beard.position.set(0,2.17,-.16);beard.scale.set(1,.48,.55);monster.add(beard);
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.105,.018,.025),new THREE.MeshStandardMaterial({color:0x241719,roughness:1}));mouth.position.set(0,2.205,-.292);monster.add(mouth);
+ // Hair strands and worn jacket seams add a more grounded human silhouette.
+ for(let i=0;i<5;i++){const strand=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.2+(i%2)*.08,3,5),hairMat);strand.position.set((i-2)*.075,2.38,.035);strand.rotation.z=(i-2)*.12;monster.add(strand);}
+ const seamMat=new THREE.MeshStandardMaterial({color:0x41464a,roughness:1});
+ for(const side of [-1,1]){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.012),seamMat);seam.position.set(side*.31,1.53,-.205);seam.rotation.z=side*.08;monster.add(seam);}
+ for(let i=0;i<3;i++){const button=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),metalMat);button.position.set(.02,1.68-i*.17,-.285);monster.add(button);}
  for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.39,1.79,0);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.48,5,9),jacketMat);sleeve.rotation.z=-side*.22;sleeve.position.set(side*.06,-.28,0);arm.add(sleeve);const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),skinMat);hand.position.set(side*.12,-.58,-.02);arm.add(hand);monster.add(arm);if(side===1){const grip=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.22,10),new THREE.MeshStandardMaterial({color:0x282321,roughness:.8}));grip.position.set(.22,-.61,-.11);grip.rotation.x=.25;arm.add(grip);const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.48,.025),metalMat);blade.position.set(.22,-.94,-.11);blade.rotation.x=-.16;arm.add(blade);const guard=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.055),metalMat);guard.position.set(.22,-.72,-.11);arm.add(guard);}}
  monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);
  const menuRim=new THREE.PointLight(0x8f2432,22,10);menuRim.position.set(monster.position.x,2.1,-1.1);scene.add(menuRim);
