@@ -238,6 +238,9 @@ function build(){
  // pools of cold light and flickering fixtures
  for(let z=5;z>-126;z-=9){addBox(0,3.22,z,1.8,.06,.35,new THREE.MeshStandardMaterial({color:0xc8d6df,emissive:0x8ba9bf,emissiveIntensity:.65,roughness:.35}));let l=new THREE.PointLight(0xa9c9e2,1.55,15);l.position.set(0,2.9,z);l.userData.flicker=true;flickerLights.push(l);scene.add(l)}
  // rooms with doors, patient beds and medical props
+ // Generate the heavy door texture only once and reuse it for every door.
+ const sharedDoorTexture=proceduralTexture('#343a3b',731);
+ const sharedDoorMaterial=new THREE.MeshStandardMaterial({color:0x343a3b,roughness:.88,metalness:.12,map:sharedDoorTexture});
  for(let z=0;z>-120;z-=12){
   for(let side of [-1,1]){
    addBox(side*11.2,-.005,z,8.2,.16,9.8,floorMat,false);
@@ -246,8 +249,7 @@ function build(){
    addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
    // Heavy, hinged ward door: it opens into the room and blocks the doorway while shut.
    const hinge=new THREE.Group();hinge.position.set(side*7,0,z-2.82);scene.add(hinge);
-   const doorMat=new THREE.MeshStandardMaterial({color:0x343a3b,roughness:.88,metalness:.12,map:proceduralTexture('#343a3b',Math.abs(z*7+side*19)+3)});
-   const panel=new THREE.Mesh(new THREE.BoxGeometry(.16,2.82,5.55),doorMat);panel.position.set(0,1.41,2.77);panel.castShadow=false;hinge.add(panel);
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.16,2.82,5.55),sharedDoorMaterial);panel.position.set(0,1.41,2.77);panel.castShadow=false;hinge.add(panel);
    const inset=new THREE.Mesh(new THREE.BoxGeometry(.035,2.35,4.85),mat(0x242a2b));inset.position.set(side*.095,1.43,2.77);hinge.add(inset);
    const handle=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshStandardMaterial({color:0x9b875e,metalness:.78,roughness:.3}));handle.position.set(-side*.16,1.12,2.35);hinge.add(handle);
    hospitalDoors.push({hinge,side,z,open:false,anim:0,target:0});
