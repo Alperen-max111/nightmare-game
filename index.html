@@ -217,7 +217,7 @@ function animate(){
   $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>SAĞLIK: '+health+'/5<br>TAHLİYE: '+mm+':'+ss;
   noiseLevel=Math.max(0,noiseLevel-dt*.5);
  }
- if(!started&&monster&&monster.position.y>-1){monster.rotation.y=Math.sin(performance.now()*.00045)*.18;monster.position.y=Math.sin(performance.now()*.0012)*.035;}renderer.render(scene,camera);
+ if(!started&&monster&&monster.position.y>-1){monster.rotation.y=Math.PI+Math.sin(performance.now()*.00045)*.18;monster.position.y=Math.sin(performance.now()*.0012)*.035;}renderer.render(scene,camera);
 }
 build();
 })();
