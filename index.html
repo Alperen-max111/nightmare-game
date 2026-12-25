@@ -17,17 +17,22 @@ button,select{background:#1a242d;color:#f3f5f6;border:1px solid #65717a;border-r
 </style>
 </head>
 <body>
-<div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">İlk dakikada yaratık görünmez. Önce uzaktan sesler duyarsın. Sessiz kal.</p><div class="actions"><button class="primary" id="start">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · E etkileşim · F fener<br>Telefon: Sol joystick · Sağ alanla bakış · Ekran tuşları</p></div></div>
+<div id="screen"><div class="panel"><h1>NIGHTMARE</h1><div class="sub">CHAPTER 01 — THE ABANDONED HOSPITAL</div><p>Gece vardiyası çoktan bitmiş olmalıydı. Ama hastane hâlâ nefes alıyor gibi. Anahtarı bul, çıkışı aç ve koridorlarda duyduğun sesleri takip etme.</p><p style="font-size:12px;color:#8d9aa4">60 dakikalık hayatta kalma görevi. 4 sigorta ve 4 hasta dosyası bul, jeneratörü çalıştır ve çıkışı aç. Dolaplarda saklanabilirsin.</p><div class="actions"><button class="primary" id="start">OYUNA BAŞLA</button><button id="settingsBtn">AYARLAR</button></div><p style="font-size:11px;color:#84909a">PC: WASD · Fare · Shift koş · E etkileşim · F fener<br>Telefon: Sol joystick · Sağ alanla bakış · Ekran tuşları</p></div></div>
 <div id="settings" class="panel" style="position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%)"><h2>AYARLAR</h2><p>Joystick boyutu <input id="jsize" type="range" min="90" max="170" value="126"></p><p>Kamera hassasiyeti <input id="sens" type="range" min="20" max="350" step="5" value="100"></p><p>Grafik kalitesi <select id="quality"><option value=".65">Düşük</option><option value="1" selected>Orta</option><option value="1.5">Yüksek</option></select></p><button id="save">KAYDET</button><button id="closeSettings">KAPAT</button></div>
-<div id="hud"><div id="mission">GÖREV: Güvenlik masasındaki anahtarı bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
+<div id="hud"><div id="mission">GÖREV: 4 sigorta ve 4 hasta dosyası bul.</div><div id="status">FENER: AÇIK<br>TEHDİT: BELİRSİZ</div><div id="stamina"><div id="staminaLabel">STAMINA — 100%</div><div id="staminaTrack"><div id="staminaFill"></div></div></div><div id="dot"></div><div id="hint">WASD: hareket · E: etkileşim · F: fener · Shift: koş</div></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><button class="mb" id="run">KOŞ</button><button class="mb" id="light">FENER</button><button class="mb" id="use">ETKİLEŞ</button></div><div id="fade"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
+const gltfLoader=new GLTFLoader();
 let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false;
 let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch=false;
-let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh;
+let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh;
+let fusesFound=0,filesFound=0,generatorPowered=false,hidden=false,health=5,lastHitAt=0;
+const collectibles=[],hideSpots=[],GAME_LENGTH=3600;
 let sensitivity=1,quality=1,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
 const interactables=[],colliders=[];
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
@@ -38,6 +43,35 @@ function proceduralTexture(base,seed=1){
  for(let i=0;i<15000;i++){let v=Math.floor(rand()*65);g.fillStyle='rgba('+v+','+v+','+v+','+(rand()*.18)+')';g.fillRect(rand()*512,rand()*512,1+rand()*4,1+rand()*4)}
  for(let i=0;i<35;i++){g.strokeStyle='rgba(8,10,12,'+(rand()*.2)+')';g.lineWidth=1+rand()*5;g.beginPath();let x=rand()*512,y=rand()*512;g.moveTo(x,y);g.lineTo(x+(rand()-.5)*100,y+rand()*140);g.stroke()}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
+}
+function addCampaignItem(kind,x,z,index){
+ const group=new THREE.Group(),tint=kind==='fuse'?0x63c7d9:0xd6b77a;
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.08,12),mat(0x343b40));
+ const core=new THREE.Mesh(kind==='fuse'?new THREE.CylinderGeometry(.12,.12,.42,12):new THREE.BoxGeometry(.34,.42,.08),new THREE.MeshStandardMaterial({color:tint,emissive:tint,emissiveIntensity:1.1,metalness:.35,roughness:.35}));
+ base.position.y=.04;core.position.y=.34;group.add(base,core);
+ const glow=new THREE.PointLight(tint,.5,3);glow.position.y=.55;group.add(glow);
+ group.position.set(x,.1,z);scene.add(group);collectibles.push({kind,x,z,index,mesh:group,collected:false});
+}
+function updateMission(){
+ if(fusesFound<4)$('mission').textContent='JENERATÖR SİGORTALARI: '+fusesFound+'/4';
+ else if(filesFound<4)$('mission').textContent='HASTA DOSYALARI: '+filesFound+'/4';
+ else if(!generatorPowered)$('mission').textContent='TÜM PARÇALAR BULUNDU — JENERATÖRÜ ÇALIŞTIR';
+ else $('mission').textContent='TAHLİYE SİNYALİ BEKLENİYOR — HAYATTA KAL';
+}
+function loadClonedModel(url,placements,tint=.58,fallback=null){
+ gltfLoader.load(url,gltf=>{
+  const template=gltf.scene;
+  template.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.color)m.color.multiplyScalar(tint);m.roughness=Math.max(m.roughness||0,.72);});}}});
+  for(const p of placements){const model=template.clone(true);model.position.set(p.x,p.y||0,p.z);model.rotation.y=p.rot||0;model.scale.setScalar(p.scale||1);scene.add(model);}
+ },undefined,error=>{console.warn('Hastane modeli yüklenemedi:',url,error);if(fallback)fallback();});
+}
+function loadHospitalAssets(){
+ const rooms=[];for(let z=0;z>-120;z-=12)for(const side of [-1,1])rooms.push({x:side*11.2,z,rot:side<0?Math.PI:0});
+ const fallback=()=>rooms.forEach(p=>{addBox(p.x,.48,p.z,1.6,.18,2.4,mat(0x777b7c));addBox(p.x,.65,p.z,1.5,.16,2.3,mat(0xaeb1ae));});
+ loadClonedModel('https://tevy.dev/models/hospital-ward/v2/lod2.glb',rooms,.48,fallback);
+ loadClonedModel('https://tevy.dev/models/abandoned-hospital-gurney/v1/lod1.glb',[-5,-29,-53,-77,-101].map(z=>({x:0,z,rot:Math.PI/2,scale:.92})),.62);
+ loadClonedModel('https://tevy.dev/models/abandoned-folding-wheelchair/v1/lod1.glb',[-17,-41,-65,-89,-113].flatMap((z,i)=>[{x:-5.7,z,rot:i%2?0:Math.PI/2},{x:5.7,z,rot:i%2?Math.PI:Math.PI/2}]),.55);
+ loadClonedModel('https://tevy.dev/models/abandoned-iv-stand/v1/lod1.glb',[-10,-34,-58,-82,-106].map((z,i)=>({x:i%2?-10.4:10.4,z})),.55);
 }
 function playTone(freq,duration,vol=.025,type='sine'){
  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}
@@ -50,7 +84,7 @@ function build(){
  const wallTex=proceduralTexture('#555653',4),floorTex=proceduralTexture('#34383b',8);
  const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:1}),floorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:.94});
  addBox(0,-.22,-58,14,.4,140,floorMat);addBox(0,3.45,-58,14,.35,140,mat(0x252b30));
- addBox(-7,1.6,-58,.35,3.5,140,wallMat);addBox(7,1.6,-58,.35,3.5,140,wallMat);
+ for(let z=6;z>-132;z-=12){addBox(-7,1.6,z,.35,3.5,8,wallMat);addBox(7,1.6,z,.35,3.5,8,wallMat);}
  // wall panels, trim and ceiling pipes
  for(let z=8;z>-128;z-=3){addBox(-6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false);addBox(6.78,1.55,z,.08,2.9,.06,mat(0x777a77),false)}
  for(let x of [-2.8,2.8]){let pipe=addBox(x,3.05,-58,.09,.09,136,mat(0x555d61));pipe.rotation.z=.02}
@@ -59,27 +93,26 @@ function build(){
  // rooms with doors, patient beds and medical props
  for(let z=0;z>-120;z-=12){
   for(let side of [-1,1]){
-   addBox(side*9.5,-.005,z,9.8,.16,9.8,floorMat,false);
+   addBox(side*11.2,-.005,z,8.2,.16,9.8,floorMat,false);
    let x=side*9.4;
-   addBox(side*9.8,1.55,z+5,5,3.1,.18,wallMat);addBox(side*9.8,1.55,z-5,5,3.1,.18,wallMat);addBox(side*12,1.55,z,.18,3.1,10,wallMat);addBox(side*9.5,3.15,z,9.8,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
+   addBox(side*11.2,1.55,z+5,8.2,3.1,.18,wallMat);addBox(side*11.2,1.55,z-5,8.2,3.1,.18,wallMat);addBox(side*15.3,1.55,z,.18,3.1,10,wallMat);addBox(side*11.2,3.15,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
    addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
-   let bedX=side*9.5,bz=z-1.8;
-   addBox(bedX,.48,bz,1.55,.18,2.45,mat(0x777b7c));
-   addBox(bedX,.65,bz-0.1,1.48,.16,2.3,mat(0xb2b4af));
-   addBox(bedX,.88,bz-1.05,1.45,.42,.22,mat(0xd0d0c8));
-   for(let bx of [-.65,.65])for(let zz of [-.95,.95]){let leg=addBox(bedX+bx,.22,bz+zz,.07,.45,.07,mat(0x555d62));}
-   addBox(side*10.8,.8,z-1,.45,1.6,.55,mat(0x252a2e));
-   let monitor=addBox(side*10.8,1.9,z-1,.5,.38,.1,mat(0x10191d));addBox(side*10.8,1.9,z-1.055,.36,.22,.012,mat(0x25454b),false);
+   /* Detailed hospital-room GLB models are loaded after the room shells. */
   }
  }
  // security desk, key, papers
  addBox(-9.4,.85,-18,2.2,.18,1.0,mat(0x39312a));addBox(-9.4,1.12,-18,.08,.4,.08,mat(0x242628));addBox(-8.5,1.12,-18,.08,.4,.08,mat(0x242628));
  keyMesh=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,24),new THREE.MeshStandardMaterial({color:0xe4b64d,metalness:.8,roughness:.25}));keyMesh.rotation.x=Math.PI/2;keyMesh.position.set(-9.3,1.08,-18);scene.add(keyMesh);
  addBox(-9.8,1.0,-18.15,.55,.025,.38,mat(0xd1cbb6),false);
+ fusesFound=0;filesFound=0;generatorPowered=false;collectibles.length=0;
+ [[-10.2,-12],[10.2,-36],[-10.2,-60],[10.2,-84]].forEach((p,i)=>addCampaignItem('fuse',p[0],p[1],i));
+ [[10.2,-24],[-10.2,-48],[10.2,-72],[-10.2,-96]].forEach((p,i)=>addCampaignItem('file',p[0],p[1],i));
+ generatorMesh=addBox(0,1.0,-114,1.2,1.8,.7,mat(0x202c2b));addBox(0,1.65,-113.62,.65,.34,.04,new THREE.MeshStandardMaterial({color:0x3cbd91,emissive:0x14553e,emissiveIntensity:.6}));
+ updateMission();
  // exit door at far end
  exitMesh=addBox(0,1.35,-128,2.7,2.7,.22,mat(0x302326));addBox(0,2.65,-127.87,1.1,.08,.04,mat(0x8a3337),false);
  // hide lockers and curtains
- for(let z of [-8,-26,-44,-62,-80,-98,-116]){addBox(-6.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(-6.1,1.25,z-.42,.62,2.35,.04,mat(0x485258))}
+ for(let z of [-8,-26,-44,-62,-80,-98,-116]){for(let side of [-1,1]){addBox(side*6.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(side*6.1,1.25,z-.42,.62,2.35,.04,mat(0x485258));hideSpots.push({x:side*6.1,z});}}
  // monster model kept hidden far away until later
  monster=new THREE.Group();
  const dark=mat(0x080a0c),cloth=mat(0x111619),eyes=new THREE.MeshBasicMaterial({color:0x9d2529});
@@ -90,10 +123,10 @@ function build(){
  monster.position.set(0,0,-8);scene.add(monster);
  // flashlight
  flash=new THREE.SpotLight(0xd9e9ff,5.4,24,Math.PI/8,.48,1.3);flash.position.set(0,0,0);flash.target.position.set(0,0,-1);camera.add(flash);camera.add(flash.target);scene.add(camera);
- clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
+ loadHospitalAssets();clock=new THREE.Clock();window.addEventListener('resize',resize);animate();
 }
 function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality))}
-function begin(){if(!scene)build();monster.position.set(0,-5,-110);$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(dead){location.reload();return;}if(!scene)build();monster.position.set(0,-5,-110);hidden=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
@@ -115,13 +148,32 @@ $('look').addEventListener('pointerup',()=>touchLook=null);
 function makeNoise(amount){noiseLevel=Math.max(noiseLevel,amount);lastNoise=performance.now();if(monsterActive&&amount>2)monsterMode='investigate'}
 function interact(){
  if(!started)return;
- if(!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1){hasKey=true;scene.remove(keyMesh);$('mission').textContent='ANAHTAR BULUNDU. Uzak uçtaki çıkış kapısına git.';playTone(740,.15,.04)}
- else if(Math.hypot(player.x,player.z+128)<2.6){if(hasKey){$('mission').textContent='BÖLÜM 1 TAMAMLANDI';$('hint').textContent='Hastaneden çıktın... ama bu sadece başlangıç.';started=false;document.exitPointerLock?.();setTimeout(()=>$('screen').style.display='grid',1800)}else $('hint').textContent='Kapı kilitli. Güvenlik masasındaki anahtarı bul.'}
- else $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
+ if(hidden){hidden=false;$('hint').textContent='Saklandığın yerden çıktın.';return;}
+ const elapsed=(performance.now()-gameStart)/1000;
+ const locker=hideSpots.find(p=>Math.hypot(player.x-p.x,player.z-p.z)<1.7);
+ if(locker){hidden=true;$('hint').textContent='GİZLENDİN. Canavar seni göremez. E ile çık.';return;}
+ const item=collectibles.find(o=>!o.collected&&Math.hypot(player.x-o.x,player.z-o.z)<2.1);
+ if(item){item.collected=true;scene.remove(item.mesh);if(item.kind==='fuse')fusesFound++;else filesFound++;updateMission();playTone(item.kind==='fuse'?620:480,.2,.04);return;}
+ if(!hasKey&&Math.hypot(player.x+9.3,player.z+18)<2.1){hasKey=true;scene.remove(keyMesh);$('hint').textContent='Güvenlik anahtar kartını aldın.';playTone(740,.15,.04);return;}
+ if(Math.hypot(player.x,player.z+114)<2.8){
+  if(fusesFound>=4&&filesFound>=4){generatorPowered=true;updateMission();$('hint').textContent='JENERATÖR ÇALIŞTI. Şimdi 60 dakika hayatta kal.';playTone(90,1,.06,'sawtooth');}
+  else $('hint').textContent='Jeneratörü açmak için 4 sigorta ve 4 hasta dosyası gerekiyor.';
+  return;
+ }
+ if(Math.hypot(player.x,player.z+128)<2.8){
+  if(!hasKey)$('hint').textContent='Çıkış kilitli. Güvenlik anahtar kartını bul.';
+  else if(fusesFound<4||filesFound<4)$('hint').textContent='Eksik parçalar var: '+fusesFound+'/4 sigorta, '+filesFound+'/4 dosya.';
+  else if(!generatorPowered)$('hint').textContent='Önce jeneratörü çalıştır.';
+  else if(elapsed<GAME_LENGTH){const left=Math.ceil(GAME_LENGTH-elapsed);$('hint').textContent='Tahliye kapısı henüz açılmadı. '+Math.floor(left/60)+' dk '+(left%60)+' sn hayatta kal.';}
+  else{$('mission').textContent='BÖLÜM 1 TAMAMLANDI';$('hint').textContent='60 dakikalık vardiyadan sağ çıktın.';started=false;document.exitPointerLock?.();setTimeout(()=>{$('screen').style.display='grid';$('screen').querySelector('p').textContent='Hastaneden sağ çıktın. NIGHTMARE — Bölüm 1 tamamlandı.'},1800);}
+  return;
+ }
+ $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
 }
 function monsterUpdate(dt,elapsed){
  // 60 saniye boyunca yaratık sahnede görünmez ve takip etmez.
  if(elapsed<180)return;
+ if(hidden){monsterMode='stalk';return;}
  if(!monsterActive){monsterActive=true;monster.position.set(0,0,-29);monsterMode='stalk';playTone(42,2,.035,'sawtooth')}
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,d=Math.hypot(dx,dz);
  if(d<16&&!monsterSeen){monsterSeen=true;$('hint').textContent='Koridorun sonunda bir siluet var...';playTone(48,1.8,.04,'triangle')}
@@ -132,29 +184,37 @@ function monsterUpdate(dt,elapsed){
  let speed=monsterMode==='hunt'?1.35:monsterMode==='investigate'?.75:.22;
  if(d>3.5||monsterMode==='hunt'){monster.position.x+=dx/(d||1)*speed*dt;monster.position.z+=dz/(d||1)*speed*dt}
  monster.rotation.y=Math.atan2(dx,dz);
- if(d<1.35){started=false;dead=true;$('fade').style.opacity='1';playTone(35,1,.08,'sawtooth');setTimeout(()=>{$('fade').style.opacity='0';$('screen').style.display='grid';$('screen').querySelector('p').textContent='Seni buldu. Bu kez daha sessiz ol.'},900)}
+ if(d<1.35&&performance.now()-lastHitAt>9000){
+  lastHitAt=performance.now();health--;
+  if(health>0){player.x=0;player.z=7;monster.position.set(0,0,-110);monsterMode='stalk';monsterSeen=false;$('hint').textContent='Canavar seni yakaladı! Bir şansın daha var: '+health+'/5';}
+  else{started=false;dead=true;$('fade').style.opacity='1';playTone(35,1,.08,'sawtooth');setTimeout(()=>{$('fade').style.opacity='0';$('screen').style.display='grid';$('screen').querySelector('p').textContent='Hastanede hayatta kalamadın. Yeniden denemek için oyuna başla.'},900);}
+ }
 }
 function animate(){
  requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(clock.getDelta()||.016,.05);
  if(started&&!dead){
   let elapsed=(performance.now()-gameStart)/1000;
   camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-  let f=(keys.w?1:0)-(keys.s?1:0)-joy.y,r=(keys.d?1:0)-(keys.a?1:0)+joy.x;
+  let f=hidden?0:(keys.w?1:0)-(keys.s?1:0)-joy.y,r=hidden?0:(keys.d?1:0)-(keys.a?1:0)+joy.x;
   const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen;}
   const wantsRun=(keys.shift||runTouch)&&inputLen>.08&&stamina>0&&!exhausted;
   if(wantsRun){stamina=Math.max(0,stamina-30*dt);if(stamina===0)exhausted=true;}else{stamina=Math.min(100,stamina+19*dt);if(stamina>22)exhausted=false;}
   let speed=(wantsRun?5.4:3.0)*dt;
   let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed;
   let nx=player.x+dx,nz=player.z+dz;
-  if(Math.abs(nx)<11.2&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
+  if(Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
   camera.position.set(player.x,1.68,player.z);
-  if(Math.abs(dx)+Math.abs(dz)>.015)makeNoise(wantsRun?4:1);
+  if(!hidden&&Math.abs(dx)+Math.abs(dz)>.015)makeNoise(wantsRun?4:1);
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
   monsterUpdate(dt,elapsed);
   scene.traverse(o=>{if(o.isPointLight&&o.userData.flicker)o.intensity=.55+Math.random()*.55});
   let nearKey=!hasKey&&Math.hypot(player.x+2.3,player.z+5)<2.1;
-  $('hint').textContent=nearKey?'E: Anahtarı al':elapsed<180?'Sessiz ol. Hastane çok sessiz...':'Bir yerlerden metalik bir ses geldi...':'Etrafı kontrol et. Bir şey hareket etti.';
-  $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>GEÇEN SÜRE: '+Math.floor(elapsed)+' SN';
+  const nearItem=collectibles.find(o=>!o.collected&&Math.hypot(player.x-o.x,player.z-o.z)<2.1);
+  const nearHide=hideSpots.some(p=>Math.hypot(player.x-p.x,player.z-p.z)<1.7);
+  const nearGenerator=Math.hypot(player.x,player.z+114)<2.8;
+  $('hint').textContent=hidden?'GİZLENDİN — E ile çık':nearItem?'E: '+(nearItem.kind==='fuse'?'Sigortayı al':'Hasta dosyasını al'):nearHide?'E: Dolapta saklan':nearKey?'E: Anahtar kartını al':nearGenerator?'E: Jeneratörü çalıştır':elapsed<180?'Sessiz ol. Uzakta bir ses var.':elapsed<GAME_LENGTH?'Hastanede bir şey dolaşıyor. Hayatta kal.':'Tahliye kapısı artık açılabilir.';
+  const remaining=Math.max(0,Math.ceil(GAME_LENGTH-elapsed)),mm=String(Math.floor(remaining/60)).padStart(2,'0'),ss=String(remaining%60).padStart(2,'0');
+  $('status').innerHTML='FENER: '+(flashOn?'AÇIK':'KAPALI')+'<br>SAĞLIK: '+health+'/5<br>TAHLİYE: '+mm+':'+ss;
   noiseLevel=Math.max(0,noiseLevel-dt*.5);
  }
  if(!started&&monster&&monster.position.y>-1){monster.rotation.y=Math.sin(performance.now()*.00045)*.18;monster.position.y=Math.sin(performance.now()*.0012)*.035;}renderer.render(scene,camera);
