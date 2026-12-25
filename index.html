@@ -44,7 +44,7 @@ function playTone(freq,duration,vol=.025,type='sine'){
 }
 function build(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.FogExp2(0x090d12,.032);
- camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
+ camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0x9aa8b5,0x11151a,.42));
  const wallTex=proceduralTexture('#555653',4),floorTex=proceduralTexture('#34383b',8);
@@ -59,8 +59,9 @@ function build(){
  // rooms with doors, patient beds and medical props
  for(let z=0;z>-120;z-=12){
   for(let side of [-1,1]){
+   addBox(side*9.5,-.005,z,9.8,.16,9.8,floorMat,false);
    let x=side*9.4;
-   addBox(side*9.8,1.55,z+5,5,3.1,.18,wallMat);addBox(side*9.8,1.55,z-5,5,3.1,.18,wallMat);addBox(side*12,1.55,z,.18,3.1,10,wallMat);addBox(side*9.4,2.95,z,4.8,.12,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
+   addBox(side*9.8,1.55,z+5,5,3.1,.18,wallMat);addBox(side*9.8,1.55,z-5,5,3.1,.18,wallMat);addBox(side*12,1.55,z,.18,3.1,10,wallMat);addBox(side*9.5,3.15,z,9.8,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
    addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
    let bedX=side*9.5,bz=z-1.8;
    addBox(bedX,.48,bz,1.55,.18,2.45,mat(0x777b7c));
