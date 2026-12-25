@@ -29,6 +29,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const gltfLoader=new GLTFLoader();
+const textureLoader=new THREE.TextureLoader();
+textureLoader.setCrossOrigin('anonymous');
+function photoTexture(url,repeatX=1,repeatY=1,color=true){
+ const t=textureLoader.load(url,undefined,undefined,e=>console.warn('Fotoğraf dokusu yüklenemedi:',url,e));
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);
+ if(color)t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=4;
+ return t;
+}
 let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false,inputMode=null;
 let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch=false,crouchTouch=false,crouching=false;
 let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh;
@@ -82,8 +91,15 @@ function build(){
  camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);camera.position.set(0,1.68,7);camera.rotation.order='YXZ';
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0x9aa8b5,0x11151a,.42));
- const wallTex=proceduralTexture('#555653',4),floorTex=proceduralTexture('#34383b',8);
- const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:1}),floorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:.94});
+ // CC0 fotoğraf tabanlı Poly Haven PBR diffuse dokuları
+ const wallTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_diff_2k.jpg',2,2);
+ const roomTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_plaster/damaged_plaster_diff_2k.jpg',2,2);
+ const floorTex=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor/concrete_floor_diff_2k.jpg',5,35);
+ const wallNormal=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_001/concrete_wall_001_nor_gl_2k.jpg',2,2,false);
+ const floorNormal=photoTexture('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor/concrete_floor_nor_gl_2k.jpg',5,35,false);
+ const wallMat=new THREE.MeshStandardMaterial({map:wallTex,normalMap:wallNormal,normalScale:new THREE.Vector2(.55,.55),roughness:.98});
+ const roomWallMat=new THREE.MeshStandardMaterial({map:roomTex,roughness:1});
+ const floorMat=new THREE.MeshStandardMaterial({map:floorTex,normalMap:floorNormal,normalScale:new THREE.Vector2(.42,.42),roughness:.96});
  addBox(0,-.22,-58,14,.4,140,floorMat);addBox(0,3.45,-58,14,.35,140,mat(0x252b30));
  for(let z=6;z>-132;z-=12){addBox(-7,1.6,z,.35,3.5,8,wallMat);addBox(7,1.6,z,.35,3.5,8,wallMat);}
  // wall panels, trim and ceiling pipes
@@ -96,7 +112,7 @@ function build(){
   for(let side of [-1,1]){
    addBox(side*11.2,-.005,z,8.2,.16,9.8,floorMat,false);
    let x=side*9.4;
-   addBox(side*11.2,1.55,z+5,8.2,3.1,.18,wallMat);addBox(side*11.2,1.55,z-5,8.2,3.1,.18,wallMat);addBox(side*15.3,1.55,z,.18,3.1,10,wallMat);addBox(side*11.2,3.15,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
+   addBox(side*11.2,1.55,z+5,8.2,3.1,.18,roomWallMat);addBox(side*11.2,1.55,z-5,8.2,3.1,.18,roomWallMat);addBox(side*15.3,1.55,z,.18,3.1,10,roomWallMat);addBox(side*11.2,3.15,z,8.2,.18,9.8,mat(0x252b30));addBox(side*7,1.5,z+3.1,.18,3,.12,mat(0x777d7f),false);addBox(side*7,1.5,z-3.1,.18,3,.12,mat(0x777d7f),false);
    addBox(side*7,2.95,z,.9,.08,.08,mat(0x777d7f),false);
    /* Detailed hospital-room GLB models are loaded after the room shells. */
   }
@@ -114,13 +130,49 @@ function build(){
  exitMesh=addBox(0,1.35,-128,2.7,2.7,.22,mat(0x302326));addBox(0,2.65,-127.87,1.1,.08,.04,mat(0x8a3337),false);
  // hide lockers and curtains
  for(let z of [-8,-26,-44,-62,-80,-98,-116]){for(let side of [-1,1]){addBox(side*6.1,1.25,z,.7,2.5,.8,mat(0x29343a));addBox(side*6.1,1.25,z-.42,.62,2.35,.04,mat(0x485258));hideSpots.push({x:side*6.1,z});}}
- // monster model kept hidden far away until later
+ // Uzun siyah saçlı, soluk tenli ve beyaz elbiseli özgün hayalet karakter
  monster=new THREE.Group();
- const dark=mat(0x080a0c),cloth=mat(0x111619),eyes=new THREE.MeshBasicMaterial({color:0x9d2529});
- let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.15,5,10),cloth);torso.position.y=1.28;monster.add(torso);
- let head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),dark);head.position.set(0,2.18,-.04);monster.add(head);
- for(let x of [-.13,.13]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyes);eye.position.set(x,2.2,-.34);monster.add(eye)}
- for(let x of [-.3,.3]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.85,4,8),dark);arm.position.set(x,1.25,-.02);arm.rotation.z=x<0?-.18:.18;monster.add(arm)}
+ const hairMat=new THREE.MeshStandardMaterial({color:0x050608,roughness:.96,metalness:0});
+ const dressMat=new THREE.MeshStandardMaterial({color:0xd6d3c7,roughness:1,metalness:0});
+ const skinMat=new THREE.MeshStandardMaterial({color:0xaaa9a1,roughness:.98});
+ const shadowMat=new THREE.MeshStandardMaterial({color:0x161719,roughness:1});
+ // worn, long white hospital gown
+ const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.22,.68,1.62,24,3),dressMat);skirt.position.y=.88;monster.add(skirt);
+ const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,12),dressMat);upper.position.y=1.78;monster.add(upper);
+ // narrow neck and pale face, mostly hidden by hair
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.22,10),skinMat);neck.position.y=2.18;monster.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.255,20,16),skinMat);head.position.set(0,2.42,-.02);head.scale.set(.9,1.13,.86);monster.add(head);
+ // hair cap and thick curtain at the back
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.29,18,14),hairMat);cap.position.set(0,2.48,.025);cap.scale.set(1.15,1.12,1.18);monster.add(cap);
+ const backHair=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),hairMat);backHair.position.set(0,2.0,.12);backHair.scale.set(1.12,1.75,.88);monster.add(backHair);
+ // individual curved strands fall over the face and down the shoulders
+ for(let i=0;i<30;i++){
+  const x0=-.29+(i/29)*.58,side=x0<0?-1:1;
+  const endY=.62+((i%5)*.055),wave=((i%4)-1.5)*.045;
+  const curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x0*.72,2.68,-.105),
+   new THREE.Vector3(x0,2.28,-.285),
+   new THREE.Vector3(x0+wave,1.78,-.31),
+   new THREE.Vector3(x0+wave*1.4,1.18,-.25),
+   new THREE.Vector3(x0+wave,endY,-.15)
+  ]);
+  const strand=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.018+(i%3)*.004,5,false),hairMat);monster.add(strand);
+ }
+ // loose side locks hang past both shoulders
+ for(const side of [-1,1])for(let j=0;j<5;j++){
+  const x=side*(.22+j*.035),curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(side*.20,2.55,.0),
+   new THREE.Vector3(side*.34,2.05,-.02),
+   new THREE.Vector3(side*.42,1.45,-.015),
+   new THREE.Vector3(side*(.34+j*.045),.7+(j%2)*.08,.015)
+  ]);
+  monster.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,.035,6,false),hairMat));
+ }
+ // slim arms and pale hands hanging beside the gown
+ for(const side of [-1,1]){
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,4,8),dressMat);sleeve.position.set(side*.34,1.55,.02);sleeve.rotation.z=-side*.12;monster.add(sleeve);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),skinMat);hand.position.set(side*.38,1.02,.02);hand.scale.set(.72,1.45,.55);monster.add(hand);
+ }
  monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);
  const menuRim=new THREE.PointLight(0x8f2432,22,10);menuRim.position.set(monster.position.x,2.1,-1.1);scene.add(menuRim);
  const menuFill=new THREE.PointLight(0x7f9bac,8,8);menuFill.position.set(monster.position.x-1.8,1.8,1);scene.add(menuFill);
