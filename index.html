@@ -40,7 +40,7 @@ function photoTexture(url,repeatX=1,repeatY=1,color=true){
 }
 let scene,camera,renderer,clock,flash,monster,started=false,hasKey=false,flashOn=true,dead=false,inputMode=null;
 let player={x:0,z:7},yaw=0,pitch=0,keys={},joy={x:0,y:0},touchLook=null,runTouch=false,crouchTouch=false,crouching=false;
-let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh;
+let monsterActive=false,monsterSeen=false,gameStart=0,lastNoise=0,noiseLevel=0,monsterMode='sleep',keyMesh,exitMesh,generatorMesh,monsterGlow;
 let fusesFound=0,filesFound=0,generatorPowered=false,hidden=false,health=5,lastHitAt=0;
 const collectibles=[],hideSpots=[],GAME_LENGTH=3600;
 const handLaunchers={right:null,left:null};
@@ -253,6 +253,7 @@ function build(){
  monster.position.set(Math.min(2.5,Math.max(.85,camera.aspect*1.35)),0,.2);monster.rotation.y=Math.PI;monster.scale.setScalar(1.5);scene.add(monster);
  const menuRim=new THREE.PointLight(0x8f2432,22,10);menuRim.position.set(monster.position.x,2.1,-1.1);scene.add(menuRim);
  const menuFill=new THREE.PointLight(0x7f9bac,8,8);menuFill.position.set(monster.position.x-1.8,1.8,1);scene.add(menuFill);
+ monsterGlow=new THREE.PointLight(0x9b2635,5,12);monsterGlow.position.set(0,2,-27);scene.add(monsterGlow);
  // flashlight
  handLaunchers.right=makeLauncher('right',0x287ac6);handLaunchers.left=makeLauncher('left',0xc64b42);handLaunchers.left.available=leftHandUnlocked;handLaunchers.left.hand.visible=leftHandUnlocked;
  flash=new THREE.SpotLight(0xd9e9ff,5.4,24,Math.PI/8,.48,1.3);flash.position.set(0,0,0);flash.target.position.set(0,0,-1);camera.add(flash);camera.add(flash.target);scene.add(camera);
@@ -268,7 +269,7 @@ function chooseMode(mode){
 }
 $('choosePC').onclick=()=>chooseMode('pc');
 $('chooseAndroid').onclick=()=>chooseMode('android');
-function begin(){if(dead){location.reload();return;}if(!inputMode){$('deviceNote').textContent='Önce PC veya Android seçmelisin.';return;}if(!scene)build();monster.position.set(0,-5,-110);hidden=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
+function begin(){if(dead){location.reload();return;}if(!inputMode){$('deviceNote').textContent='Önce PC veya Android seçmelisin.';return;}if(!scene)build();monsterActive=false;monsterSeen=false;monsterMode='sleep';monster.position.set(0,0,-28);monster.rotation.y=0;monsterGlow.position.set(0,2,-27);hidden=false;crouching=false;health=5;$('screen').style.display='none';$('hud').style.display='block';started=true;gameStart=performance.now();clock.start();if(inputMode==='pc')renderer.domElement.requestPointerLock?.();playTone(70,2,.02,'triangle')}
 $('start').onclick=begin;
 $('settingsBtn').onclick=()=>{$('settings').style.display='block'};
 $('closeSettings').onclick=()=>{$('settings').style.display='none'};
@@ -315,10 +316,10 @@ function interact(){
  $('hint').textContent='Burada etkileşime geçilecek bir şey yok.';
 }
 function monsterUpdate(dt,elapsed){
- // Canavar eğilen oyuncuyu fark etmez; saklanan oyuncuyu da takip edemez.
- if(elapsed<180)return;
+ // Canavar 35. saniyede koridorun sonunda görünür; eğilince oyuncuyu fark edemez.
+ if(!monsterActive&&elapsed>=35){monsterActive=true;monster.position.set(0,0,-28);monsterMode='stalk';playTone(42,2,.035,'sawtooth');$('hint').textContent='Koridorun sonunda bir şey belirdi...';}
+ if(!monsterActive)return;
  if(hidden||crouching){monsterMode='stalk';return;}
- if(!monsterActive){monsterActive=true;monster.position.set(0,0,-29);monsterMode='stalk';playTone(42,2,.035,'sawtooth')}
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,d=Math.hypot(dx,dz);
  if(d<16&&!monsterSeen){monsterSeen=true;$('hint').textContent='Koridorun sonunda bir siluet var...';playTone(48,1.8,.04,'triangle')}
  if(monsterMode==='investigate'&&performance.now()-lastNoise>6500)monsterMode='stalk';
