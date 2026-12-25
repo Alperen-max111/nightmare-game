@@ -54,7 +54,7 @@ const handRaycaster=new THREE.Raycaster();
 let sensitivity=1,quality=.75,joystickSize=126,ambience=null,audioCtx=null,stamina=100,exhausted=false;
  let micStream=null,micContext=null,micAnalyser=null,micData=null,micLevel=0,micEnabled=false,lastHeardX=0,lastHeardZ=7;
 const flickerLights=[];
-let monsterSpawnAt=95,monsterSpawnKind='floor',monsterAnimTime=0,monsterNextTeleport=0;
+let monsterSpawnAt=95,monsterSpawnKind='floor',monsterAnimTime=0,monsterNextTeleport=0,monsterLegs=[],monsterStepClock=0;
 const interactables=[],colliders=[],relaySwitches=[];
 let relaysActivated=0;
 function mat(color,roughness=1,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
@@ -255,6 +255,7 @@ function build(){
  const shadowMat=new THREE.MeshStandardMaterial({color:0x161719,roughness:1});
  // worn, long white hospital gown
  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.22,.68,1.62,24,3),dressMat);skirt.position.y=.88;monster.add(skirt);
+  monsterLegs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.19,.38,0);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.34,4,8),dressMat);shin.position.y=-.16;leg.add(shin);const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.075,.25),new THREE.MeshStandardMaterial({color:0x242326,roughness:.9}));foot.position.set(0,-.37,-.055);leg.add(foot);monster.add(leg);monsterLegs.push(leg);}
  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,12),dressMat);upper.position.y=1.78;monster.add(upper);
  // narrow neck and pale face, mostly hidden by hair
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.22,10),skinMat);neck.position.y=2.18;monster.add(neck);
@@ -318,10 +319,11 @@ $('closeSettings').onclick=()=>{$('settings').style.display='none'};
 $('save').onclick=()=>{joystickSize=+$('jsize').value;sensitivity=+$('sens').value/100;quality=+$('quality').value;$('stick').style.width=$('stick').style.height=joystickSize+'px';$('nub').style.left=$('nub').style.top=(joystickSize/2-23)+'px';if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality));renderer.shadowMap.enabled=false}resize();$('settings').style.display='none'};
 document.addEventListener('contextmenu',e=>{if(started&&inputMode==='pc')e.preventDefault();});
 document.addEventListener('mousedown',e=>{if(!started||inputMode!=='pc')return;if(e.button===2)fireHand('right');else if(e.button===0)fireHand('left');});
-document.addEventListener('keydown',e=>{if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' ','control'].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
+document.addEventListener('keydown',e=>{if(e.key==='F4'){e.preventDefault();if(document.pointerLockElement)document.exitPointerLock();return;}if(inputMode!=='pc')return;const k=e.key.toLowerCase();if(['w','a','s','d','shift',' ','control'].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='f')toggleFlash()});
 document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener('blur',()=>{keys={};runTouch=false;crouchTouch=false;});
-document.addEventListener('mousemove',e=>{if(inputMode==='pc'&&document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
+renderer?.domElement?.addEventListener('click',()=>{if(inputMode==='pc'&&started&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
+ document.addEventListener('mousemove',e=>{if(inputMode==='pc'&&document.pointerLockElement&&started){yaw-=e.movementX*.002*sensitivity;pitch-=e.movementY*.002*sensitivity;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 function toggleFlash(){flashOn=!flashOn;if(flash)flash.visible=flashOn}
 $('light').onclick=()=>{if(inputMode==='android')toggleFlash()};$('use').onclick=()=>{if(inputMode==='android')interact()};$('handRight').onclick=()=>{if(inputMode==='android')fireHand('right')};$('handLeft').onclick=()=>{if(inputMode==='android')fireHand('left')};$('run').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();runTouch=true;$('run').setPointerCapture(e.pointerId)}});$('run').addEventListener('pointerup',()=>runTouch=false);$('run').addEventListener('pointercancel',()=>runTouch=false);$('crouch').addEventListener('pointerdown',e=>{if(inputMode==='android'){e.preventDefault();crouchTouch=true;$('crouch').setPointerCapture(e.pointerId)}});$('crouch').addEventListener('pointerup',()=>crouchTouch=false);$('crouch').addEventListener('pointercancel',()=>crouchTouch=false);
 const stick=$('stick'),nub=$('nub');let stickId=null;
@@ -389,6 +391,9 @@ function teleportMonsterRoom(){
   $('fade').style.transition='opacity .22s';$('fade').style.opacity='.12';setTimeout(()=>{$('fade').style.opacity='0'},260);
   placeMonsterInRoom(p,true);
 }
+function playMonsterStep(){
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();osc.type='triangle';osc.frequency.setValueAtTime(62,now);osc.frequency.exponentialRampToValueAtTime(34,now+.16);filter.type='lowpass';filter.frequency.value=155;gain.gain.setValueAtTime(.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+.19);osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.2);}catch(e){}
+}
 function monsterUpdate(dt,elapsed){
  // Canavar 35. saniyede koridorun sonunda görünür; eğilince oyuncuyu fark edemez.
  if(!monsterActive&&elapsed>=monsterSpawnAt){spawnMonster();}
@@ -399,7 +404,7 @@ function monsterUpdate(dt,elapsed){
  monster.rotation.z=Math.sin(monsterAnimTime*2.1)*.035;monster.rotation.x=Math.sin(monsterAnimTime*1.35)*.018;
  monsterGlow.position.set(monster.position.x,2,monster.position.z);monsterGlow.intensity=6+Math.sin(monsterAnimTime*5)*2;
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z;
- const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const roomX=monster.userData.roomX??monster.position.x,roomZ=monster.userData.roomZ??monster.position.z;const targetX=heardRecently?THREE.MathUtils.clamp(lastHeardX,roomX-Math.sign(roomX)*3.35,roomX+Math.sign(roomX)*3.35):monster.position.x,targetZ=heardRecently?THREE.MathUtils.clamp(lastHeardZ,roomZ-3.7,roomZ+3.7):monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=monsterMode==='investigate'?(heardPower>2.8?1.05:.62):.035;if(heardRecently&&hd>.85){monster.position.x+=hx/(hd||1)*speed*dt;monster.position.z+=hz/(hd||1)*speed*dt;monster.rotation.y=Math.atan2(hx,hz);}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
+ const heardRecently=performance.now()-lastNoise<6500;if(monsterMode==='investigate'&&!heardRecently)monsterMode='stalk';const roomX=monster.userData.roomX??monster.position.x,roomZ=monster.userData.roomZ??monster.position.z;const targetX=heardRecently?THREE.MathUtils.clamp(lastHeardX,roomX-Math.sign(roomX)*3.35,roomX+Math.sign(roomX)*3.35):monster.position.x,targetZ=heardRecently?THREE.MathUtils.clamp(lastHeardZ,roomZ-3.7,roomZ+3.7):monster.position.z;const hx=targetX-monster.position.x,hz=targetZ-monster.position.z,hd=Math.hypot(hx,hz);const heardPower=Math.max(noiseLevel,micLevel*5);const speed=heardRecently?5.4:0;if(heardRecently&&hd>.35){monster.position.x+=hx/(hd||1)*Math.min(hd,speed*dt);monster.position.z+=hz/(hd||1)*Math.min(hd,speed*dt);monster.rotation.y=Math.atan2(hx,hz);const stride=monsterAnimTime*13;monsterLegs.forEach((leg,i)=>{leg.rotation.x=Math.sin(stride+i*Math.PI)*.62;leg.position.y=.38+Math.max(0,Math.sin(stride+i*Math.PI))*.045;});monsterStepClock+=dt;if(monsterStepClock>.43){monsterStepClock=0;playMonsterStep();}}else{monsterLegs.forEach(leg=>{leg.rotation.x*=.78;leg.position.y+=(.38-leg.position.y)*.2;});monsterStepClock=0;}const d=Math.hypot(player.x-monster.position.x,player.z-monster.position.z);
  if(d<1.35&&performance.now()-lastHitAt>9000){
   lastHitAt=performance.now();health--;
   if(health>0){player.x=0;player.z=7;monsterActive=false;monsterSpawnAt=elapsed+35+Math.random()*20;monsterMode='sleep';monsterSeen=false;$('hint').textContent='Bir süreliğine uzaklaştı... ama geri dönecek.';}
