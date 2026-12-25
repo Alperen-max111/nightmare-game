@@ -202,7 +202,12 @@ function animate(){
   let speed=(wantsRun?5.4:3.0)*dt;
   let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed;
   let nx=player.x+dx,nz=player.z+dz;
-  if(Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
+  let canMove=true;
+  const crossedWall=(Math.abs(player.x)<=7&&Math.abs(nx)>7)||(Math.abs(player.x)>7&&Math.abs(nx)<=7);
+  const roomCenter=Math.round(nz/12)*12;
+  if(crossedWall&&Math.abs(nz-roomCenter)>2.3)canMove=false;
+  if(Math.abs(nx)>7&&Math.abs(nz-roomCenter)>4.3)canMove=false;
+  if(canMove&&Math.abs(nx)<14.7&&nz<9&&nz>-126.5){player.x=nx;player.z=nz}
   camera.position.set(player.x,1.68,player.z);
   if(!hidden&&Math.abs(dx)+Math.abs(dz)>.015)makeNoise(wantsRun?4:1);
   $('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA — '+Math.round(stamina)+'%'+(exhausted?' · DİNLENİYORSUN':'');
